@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="NVL72_RedfishViewer.OverviewPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Loaded="OverviewPage_Loaded"
+    mc:Ignorable="d">
+    <Grid Padding="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="整机摘要" Style="{StaticResource PageTitleTextBlockStyle}" />
+                <TextBlock Text="Service Root、计算系统、机箱与管理控制器的关键状态。" Style="{StaticResource SecondaryTextBlockStyle}" Margin="0,6,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                <Button Content="刷新" Command="{x:Bind ViewModel.RefreshCommand}" />
+                <Button Content="取消" Command="{x:Bind ViewModel.CancelCommand}" IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+                <Button Content="导出文本" Command="{x:Bind ViewModel.ExportTextCommand}" />
+                <Button Content="导出 JSON" Command="{x:Bind ViewModel.ExportJsonCommand}" />
+            </StackPanel>
+        </Grid>
+        <StackPanel Grid.Row="1" Margin="0,14,0,12">
+            <ProgressBar IsIndeterminate="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+            <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,6,0,0" />
+        </StackPanel>
+        <StackPanel Grid.Row="2">
+            <InfoBar Severity="Error" IsOpen="True" IsClosable="False" Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" Visibility="{x:Bind ViewModel.ErrorMessage, Mode=OneWay, Converter={StaticResource StringToVisibility}}" Margin="0,0,0,12" />
+            <InfoBar Severity="Warning" IsOpen="True" IsClosable="False" Title="部分资源读取失败" Visibility="{x:Bind ViewModel.ReadErrors.Count, Mode=OneWay, Converter={StaticResource CountToVisibility}}" Margin="0,0,0,12">
+                <ItemsControl ItemsSource="{x:Bind ViewModel.ReadErrors, Mode=OneWay}" />
+            </InfoBar>
+        </StackPanel>
+        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="18">
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <StackPanel Spacing="14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Redfish Service Root" Style="{StaticResource SectionTitleTextBlockStyle}" />
+                                <TextBlock Text="协议入口与服务能力" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource BadgeBorderStyle}" VerticalAlignment="Top">
+                                <TextBlock Text="GET /redfish/v1/" FontSize="12" />
+                            </Border>
+                        </Grid>
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.RootProperties, Mode=OneWay}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Width="300" Margin="0,0,18,10" ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="110" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource CaptionWrapTextBlockStyle}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <ItemsControl ItemsSource="{x:Bind ViewModel.Cards, Mode=OneWay}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="2" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Width="500" MinHeight="250" Style="{StaticResource CardBorderStyle}" Margin="0,0,18,18">
+                                <StackPanel Spacing="12">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Kind}" Style="{StaticResource CaptionWrapTextBlockStyle}" />
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource SectionTitleTextBlockStyle}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Style="{StaticResource BadgeBorderStyle}" Background="{Binding Health, Converter={StaticResource HealthToBrush}}" VerticalAlignment="Top">
+                                            <TextBlock Text="{Binding Health}" FontSize="12" />
+                                        </Border>
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding Properties}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,0,0,6" ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="110" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Name}" Style="{StaticResource CaptionWrapTextBlockStyle}" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Button Content="打开完整资源" Click="OpenCardResource_Click" HorizontalAlignment="Left" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>
