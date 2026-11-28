@@ -4,10 +4,12 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NVL72_RedfishViewer.Models;
 using NVL72_RedfishViewer.Services;
+using NVL72_RedfishViewer.Controls;
 
 namespace NVL72_RedfishViewer.ViewModels;
 
 public sealed record OverviewCard(string Kind, string Name, string Url, string Health, IReadOnlyList<PropertyRow> Properties);
+public sealed record PowerAction(string ResetType, string Label, MaterialIconKind Icon, string Description);
 
 public sealed partial class OverviewViewModel : PageViewModelBase
 {
@@ -18,6 +20,16 @@ public sealed partial class OverviewViewModel : PageViewModelBase
     public OverviewViewModel(AppSession session) => Session = session;
 
     public AppSession Session { get; }
+    public IReadOnlyList<PowerAction> PowerActions { get; } =
+    [
+        new("On", "开机", MaterialIconKind.PowerOn, "开启系统电源"),
+        new("GracefulShutdown", "正常关机", MaterialIconKind.GracefulShutdown, "正常关闭系统电源"),
+        new("ForceOff", "强制断电", MaterialIconKind.ForceOff, "立即强制断电"),
+        new("ForceRestart", "强制重启", MaterialIconKind.ForceRestart, "强制重启系统"),
+        new("PowerCycle", "电源循环", MaterialIconKind.PowerCycle, "断电后重新上电")
+    ];
+    [ObservableProperty] public partial bool HasPowerControl { get; set; }
+    [ObservableProperty] public partial string PowerResetTarget { get; set; } = "";
     public ObservableCollection<PropertyRow> RootProperties { get; } = [];
     public ObservableCollection<OverviewCard> Cards { get; } = [];
     public ObservableCollection<string> ReadErrors { get; } = [];
@@ -33,6 +45,21 @@ public sealed partial class OverviewViewModel : PageViewModelBase
             _host = service.Client.Host;
             _rootResource = await service.Client.GetAsync("/redfish/v1/", cancellationToken: cancellationToken);
             _owners = await service.OwnersAsync(cancellationToken: cancellationToken);
+            HasPowerControl = false;
+            PowerResetTarget = "";
+            foreach (var owner in _owners.Where(owner => owner.Kind == "Systems"))
+            {
+                if (RedfishJson.GetProperty(owner.Data, "Actions") is not JsonObject actions)
+                    continue;
+                var reset = actions.FirstOrDefault(pair => pair.Key.EndsWith("ComputerSystem.Reset", StringComparison.OrdinalIgnoreCase));
+                var target = RedfishJson.GetString(reset.Value, "target") ?? "";
+                if (target.Length > 0)
+                {
+                    PowerResetTarget = target;
+                    HasPowerControl = true;
+                    break;
+                }
+            }
             RootProperties.Clear();
             foreach (var pair in RedfishJson.SummaryPairs(_rootResource.Data))
                 RootProperties.Add(pair);
@@ -50,6 +77,18 @@ public sealed partial class OverviewViewModel : PageViewModelBase
                 ReadErrors.Add(error);
             StatusMessage = $"已更新 {_host}：{Cards.Count} 个系统资源";
         }, "正在汇总系统、机箱和 BMC 状态…");
+    }
+
+    public async Task ResetPowerAsync(string resetType)
+    {
+        if (!HasPowerControl)
+            return;
+        await RunOperationAsync(async cancellationToken =>
+        {
+            var service = Session.CurrentService ?? throw new InvalidOperationException("请先在“连接”页面添加 BMC");
+            await service.Client.ResetSystemAsync(PowerResetTarget, resetType, cancellationToken);
+            StatusMessage = $"已发送 {resetType} 电源操作；请刷新确认实际状态";
+        }, $"正在发送 {resetType} 电源操作…");
     }
 
     [RelayCommand]

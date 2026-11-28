@@ -49,11 +49,19 @@ public sealed partial class LogsViewModel : PageViewModelBase
 
     partial void OnSearchTextChanged(string value) => ApplyClientFilters();
     partial void OnSelectedSeverityChanged(string value) => ApplyClientFilters();
-    partial void OnSelectedModeIndexChanged(int value)
+    async partial void OnSelectedModeIndexChanged(int value)
     {
         OnPropertyChanged(nameof(IsHgxMode));
-        if (IsHgxMode && Limit == 200)
-            Limit = 50;
+        if (IsHgxMode)
+        {
+            if (Limit == 200)
+                Limit = 50;
+            SelectedService = null;
+        }
+        else if (LogServices.Count == 0)
+        {
+            await DiscoverServicesAsync();
+        }
     }
 
     public async Task DiscoverServicesAsync(bool refresh = false)

@@ -30,7 +30,13 @@ public enum MaterialIconKind
     Task,
     Link,
     Eye,
-    EyeOff
+    EyeOff,
+    PowerOn,
+    GracefulShutdown,
+    ForceOff,
+    ForceRestart,
+    PowerCycle,
+    Monitor
 }
 
 public sealed class MaterialIcon : BitmapIcon
@@ -62,7 +68,13 @@ public sealed class MaterialIcon : BitmapIcon
         [MaterialIconKind.Task] = "check-circle",
         [MaterialIconKind.Link] = "link",
         [MaterialIconKind.Eye] = "eye",
-        [MaterialIconKind.EyeOff] = "eye-off"
+        [MaterialIconKind.EyeOff] = "eye-off",
+        [MaterialIconKind.PowerOn] = "power",
+        [MaterialIconKind.GracefulShutdown] = "power-sleep",
+        [MaterialIconKind.ForceOff] = "power-off",
+        [MaterialIconKind.ForceRestart] = "restart",
+        [MaterialIconKind.PowerCycle] = "autorenew",
+        [MaterialIconKind.Monitor] = "monitor"
     };
 
     public static readonly DependencyProperty KindProperty = DependencyProperty.Register(

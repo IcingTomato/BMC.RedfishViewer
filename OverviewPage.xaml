@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:NVL72_RedfishViewer.Controls"
     Loaded="OverviewPage_Loaded"
     mc:Ignorable="d">
     <Grid Padding="28">
@@ -24,6 +25,23 @@
                 <TextBlock Text="Service Root、计算系统、机箱与管理控制器的关键状态。" Style="{StaticResource SecondaryTextBlockStyle}" Margin="0,6,0,0" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                <ItemsControl ItemsSource="{x:Bind ViewModel.PowerActions}" Visibility="{x:Bind ViewModel.HasPowerControl, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Tag="{Binding}" Click="PowerResetButton_Click" Padding="6,4" Margin="0,0,4,0" ToolTipService.ToolTip="{Binding Description}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <controls:MaterialIcon Kind="{Binding Icon}" Width="12" Height="12" />
+                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
                 <Button Content="刷新" Command="{x:Bind ViewModel.RefreshCommand}" />
                 <Button Content="取消" Command="{x:Bind ViewModel.CancelCommand}" IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
                 <Button Content="导出文本" Command="{x:Bind ViewModel.ExportTextCommand}" />
@@ -99,7 +117,7 @@
                                             <TextBlock Text="{Binding Name}" Style="{StaticResource SectionTitleTextBlockStyle}" TextWrapping="Wrap" Margin="0,2,0,0" />
                                         </StackPanel>
                                         <Border Grid.Column="1" Style="{StaticResource BadgeBorderStyle}" Background="{Binding Health, Converter={StaticResource HealthToBrush}}" VerticalAlignment="Top">
-                                            <TextBlock Text="{Binding Health}" FontSize="12" />
+                                            <TextBlock Text="{Binding Health}" FontSize="12" Foreground="{Binding Health, Converter={StaticResource HealthTextToBrush}}" />
                                         </Border>
                                     </Grid>
                                     <ItemsControl ItemsSource="{Binding Properties}">

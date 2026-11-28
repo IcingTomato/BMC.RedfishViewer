@@ -118,7 +118,7 @@
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <controls:MaterialIcon Kind="System" Width="24" Height="24" Foreground="{Binding IsOnline, Converter={StaticResource ConnectionBrush}}" VerticalAlignment="Top" />
+                                        <controls:MaterialIcon Kind="System" Width="24" Height="24" Foreground="{Binding IsOnline, Converter={StaticResource ConnectionTextToBrush}}" VerticalAlignment="Top" />
                                         <StackPanel Grid.Column="1" Spacing="4">
                                             <TextBlock Text="{Binding Host}" Style="{StaticResource BodyStrongTextBlockStyle}" />
                                             <TextBlock Text="{Binding UserName}" Style="{StaticResource CaptionWrapTextBlockStyle}" />

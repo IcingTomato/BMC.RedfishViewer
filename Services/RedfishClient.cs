@@ -145,6 +145,63 @@ public sealed class RedfishClient : IDisposable
         return resource.Data ?? throw new RedfishError($"响应不是有效 JSON（{resource.ContentType}）", resource.Url, resource.Status);
     }
 
+    public async Task ResetSystemAsync(string target, string resetType, CancellationToken cancellationToken = default)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        var allowedTypes = new[] { "On", "GracefulShutdown", "ForceOff", "ForceRestart", "PowerCycle" };
+        if (!allowedTypes.Contains(resetType, StringComparer.Ordinal))
+            throw new ArgumentException($"不支持的 ResetType: {resetType}", nameof(resetType));
+        var uri = MakeUri(target);
+        if (!uri.AbsolutePath.EndsWith("/Actions/ComputerSystem.Reset", StringComparison.OrdinalIgnoreCase))
+            throw new RedfishError("Reset target 不符合预期路径", uri.AbsoluteUri);
+        using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeoutSource.CancelAfter(TimeSpan.FromSeconds(Settings.TimeoutSeconds));
+        using var request = new HttpRequestMessage(HttpMethod.Post, uri)
+        {
+            Content = new StringContent(JsonSerializer.Serialize(new { ResetType = resetType }), Encoding.UTF8, "application/json")
+        };
+        using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeoutSource.Token);
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await ReadErrorBodyAsync(response, timeoutSource.Token);
+            var message = RedfishJson.ErrorMessage(body);
+            if (string.IsNullOrEmpty(message))
+                message = response.ReasonPhrase ?? "电源操作失败";
+            throw new RedfishError(message, uri.AbsoluteUri, response.StatusCode);
+        }
+        var responseBody = await ReadErrorBodyAsync(response, timeoutSource.Token);
+        if (string.IsNullOrWhiteSpace(responseBody))
+            return;
+        try
+        {
+            var data = JsonNode.Parse(responseBody);
+            var state = RedfishJson.GetString(data, "TaskState") ?? "";
+            var failed = state.Contains("cancel", StringComparison.OrdinalIgnoreCase) ||
+                         state.Contains("exception", StringComparison.OrdinalIgnoreCase) ||
+                         state.Contains("error", StringComparison.OrdinalIgnoreCase) ||
+                         state.Contains("fail", StringComparison.OrdinalIgnoreCase) ||
+                         state.Contains("kill", StringComparison.OrdinalIgnoreCase) ||
+                         state.Contains("interrupt", StringComparison.OrdinalIgnoreCase) ||
+                         state.Contains("abort", StringComparison.OrdinalIgnoreCase);
+            if (!failed)
+                return;
+            var message = RedfishJson.GetString(data, "Message") ?? "";
+            if (RedfishJson.GetProperty(data, "Messages") is JsonArray messages && messages.Count > 0)
+            {
+                message = RedfishJson.GetString(messages[0], "Message") ?? message;
+                var resolution = RedfishJson.GetString(messages[0], "Resolution") ?? "";
+                if (resolution.Length > 0)
+                    message = $"{message} {resolution}";
+            }
+            if (string.IsNullOrWhiteSpace(message))
+                message = $"电源操作未执行（TaskState: {state}）";
+            throw new RedfishError(message, uri.AbsoluteUri, response.StatusCode);
+        }
+        catch (JsonException)
+        {
+        }
+    }
+
     public async Task ClearLogAsync(RedfishResource resource, CancellationToken cancellationToken = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);

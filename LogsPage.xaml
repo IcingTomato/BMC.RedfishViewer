@@ -105,8 +105,8 @@
                                     <TextBlock Text="{Binding Message}" TextWrapping="Wrap" MaxHeight="70" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Text="{Binding Service.DisplayName}" Style="{StaticResource CaptionWrapTextBlockStyle}" />
                                 </StackPanel>
-                                <Border Grid.Column="1" Style="{StaticResource BadgeBorderStyle}" Background="{Binding Severity, Converter={StaticResource HealthToBrush}}" VerticalAlignment="Top">
-                                    <TextBlock Text="{Binding Severity}" FontSize="11" />
+                                <Border Grid.Column="1" Style="{StaticResource BadgeBorderStyle}" Background="{Binding Severity, Converter={StaticResource HealthToBrush}}" VerticalAlignment="Center" Width="64" Height="28">
+                                    <TextBlock Text="{Binding Severity}" FontSize="12" Foreground="{Binding Severity, Converter={StaticResource HealthTextToBrush}}" TextAlignment="Center" HorizontalAlignment="Stretch" />
                                 </Border>
                             </Grid>
                         </DataTemplate>
@@ -126,8 +126,8 @@
                                 <TextBlock Text="日志详情" Style="{StaticResource SectionTitleTextBlockStyle}" />
                                 <TextBlock Text="{Binding EntryId}" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,3,0,0" />
                             </StackPanel>
-                            <Border Grid.Column="1" Style="{StaticResource BadgeBorderStyle}" Background="{Binding Severity, Converter={StaticResource HealthToBrush}}">
-                                <TextBlock Text="{Binding Severity}" FontSize="12" />
+                            <Border Grid.Column="1" Style="{StaticResource BadgeBorderStyle}" Background="{Binding Severity, Converter={StaticResource HealthToBrush}}" Width="64" Height="28" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Severity}" FontSize="12" Foreground="{Binding Severity, Converter={StaticResource HealthTextToBrush}}" TextAlignment="Center" HorizontalAlignment="Stretch" />
                             </Border>
                         </Grid>
                         <TextBlock Text="{Binding Message}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />

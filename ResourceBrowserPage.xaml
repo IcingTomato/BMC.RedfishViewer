@@ -25,7 +25,7 @@
                 <TextBlock Text="从 Service Root 或同源路径逐层查看动态 JSON、集合成员和链接。" Style="{StaticResource SecondaryTextBlockStyle}" Margin="0,6,0,0" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                <Button Content="清除日志" Click="ClearLogButton_Click" Background="{ThemeResource SystemFillColorCriticalBrush}" Foreground="White" Visibility="{x:Bind ViewModel.HasClearLogAction, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+                <Button Content="清除日志" Click="ClearLogButton_Click" Background="{StaticResource ErrorBackgroundBrush}" Foreground="{StaticResource ErrorForegroundBrush}" Visibility="{x:Bind ViewModel.HasClearLogAction, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
                 <Button Content="导出文本" Command="{x:Bind ViewModel.ExportTextCommand}" />
                 <Button Content="导出 JSON" Command="{x:Bind ViewModel.ExportJsonCommand}" />
             </StackPanel>

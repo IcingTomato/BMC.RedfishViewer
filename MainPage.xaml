@@ -46,7 +46,7 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{Binding Host}" VerticalAlignment="Center" />
                                     <Border Grid.Column="1" Style="{StaticResource BadgeBorderStyle}" Padding="6,2" Background="{Binding IsOnline, Converter={StaticResource ConnectionBrush}}">
-                                        <TextBlock Text="{Binding StatusText}" FontSize="11" MaxWidth="180" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding StatusText}" FontSize="11" MaxWidth="180" TextTrimming="CharacterEllipsis" Foreground="{Binding IsOnline, Converter={StaticResource ConnectionTextToBrush}}" />
                                     </Border>
                                 </Grid>
                             </DataTemplate>
@@ -72,6 +72,9 @@
                 </NavigationViewItem>
                 <NavigationViewItem Content="整机摘要" Tag="overview" AutomationProperties.Name="整机摘要">
                     <NavigationViewItem.Icon><controls:MaterialIcon Kind="Home" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="远程 KVM" Tag="kvm" AutomationProperties.Name="远程 KVM">
+                    <NavigationViewItem.Icon><controls:MaterialIcon Kind="Monitor" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem Content="日志中心" Tag="logs" AutomationProperties.Name="日志中心">
                     <NavigationViewItem.Icon><controls:MaterialIcon Kind="Logs" /></NavigationViewItem.Icon>

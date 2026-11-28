@@ -13,6 +13,7 @@
 - **日志中心**：查询 IPMI SEL、HGX 和其他日志服务，支持时间范围、级别、数量和文本筛选。
 - **部件信息**：浏览 CPU、GPU、内存、存储、网络、PCIe、BIOS、风扇、电源、传感器、固件、账号、证书、事件和任务。
 - **GPU 显存**：单独识别 GPU DRAM，读取并展示 `MemoryMetrics`，不与系统内存混淆。
+- **远程 KVM**：内嵌 MegaRAC SP-X 原生 HTML5 控制台，自动登录并显示视频，可通过键盘鼠标控制操作系统。
 - **资源浏览器**：逐层查看 Redfish 动态 JSON、集合成员、分页、链接和原始 JSON。
 - **导出**：导出 UTF-8 文本和原始 JSON。
 - **ClearLog**：在资源明确声明 `LogService.ClearLog` 时，可通过确认对话框清除对应日志。
@@ -34,7 +35,7 @@
 
 ### ClearLog Action
 
-应用只执行资源明确声明的 `LogService.ClearLog`，不会执行重启、固件更新或其他 Action。
+ClearLog 功能只执行资源明确声明的 `LogService.ClearLog`。电源控制是独立功能，详见下文。
 
 ![ClearLog Action](docs/images/clear-log.png)
 
@@ -44,6 +45,7 @@
 
 - Windows 10 1809（build 17763）或更高版本，x64。
 - 无需安装 Python、.NET Runtime、Visual Studio 或 Windows App SDK。
+- 远程 KVM 需要 Microsoft Edge WebView2 Runtime；其他查看功能不依赖浏览器。
 - 下载 Release 中的 `NVL72.RedfishViewer.exe`，直接运行即可。
 
 ### 连接 BMC
@@ -88,7 +90,29 @@ ClearLog 是**不可撤销的破坏性操作**。执行前建议先导出 JSON �
 - 仅在资源声明 `LogService.ClearLog` 时显示“清除日志”按钮。
 - 必须先在确认对话框中明确确认。
 - 仅向同源的 `LogService.ClearLog` 目标发送一次 `POST {}`，不自动重试。
-- 其他 Redfish Action 不会执行。
+- ClearLog 功能不会自动重试或执行其他日志相关 Action。
+
+## 电源操作
+
+当系统资源声明 `ComputerSystem.Reset` 时，整机摘要工具栏会显示五个 Material 图标按钮：
+
+- `On`：开机。
+- `GracefulShutdown`：正常关机。
+- `ForceOff`：强制断电。
+- `ForceRestart`：强制重启。
+- `PowerCycle`：断电后重新上电。
+
+每次执行前都必须二次确认。应用仅向同源的 `/Actions/ComputerSystem.Reset` 发送对应 `ResetType`，不会自动重试，也不会执行其他电源相关 Action。强制断电、重启和电源循环可能中断业务或导致数据丢失。
+
+## 远程 KVM
+
+在左侧选择“远程 KVM”，应用会使用当前主机的凭据登录 MegaRAC SP-X 网页，并将原生 HTML5 控制台嵌入应用窗口。视频、键盘和鼠标输入由 BMC 自带控制台处理，不需要额外打开浏览器。
+
+- 仅允许控制台访问当前 BMC 的协议、地址和端口。
+- 自签名证书设置与 Redfish 连接共用；HTTP 连接不会被加密。
+- 点击“重新连接”会关闭当前控制台并重新登录。
+- 组合键可通过控制台菜单发送；远程输入会直接控制操作系统，请确认当前主机和操作内容。
+- 当前自动登录流程针对 MegaRAC SP-X；其他 BMC 厂商的网页可能需要手动登录，或不受支持。
 
 ## 从源码构建
 

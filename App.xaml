@@ -19,6 +19,17 @@
             <converters:CountToVisibilityConverter x:Key="CountToVisibility" />
             <converters:HealthToBrushConverter x:Key="HealthToBrush" />
             <converters:ConnectionBrushConverter x:Key="ConnectionBrush" />
+            <converters:HealthTextToBrushConverter x:Key="HealthTextToBrush" />
+            <converters:ConnectionTextToBrushConverter x:Key="ConnectionTextToBrush" />
+
+            <SolidColorBrush x:Key="SuccessBackgroundBrush" Color="#DFF6DD" />
+            <SolidColorBrush x:Key="WarningBackgroundBrush" Color="#FFF4CE" />
+            <SolidColorBrush x:Key="ErrorBackgroundBrush" Color="#FDE7E9" />
+            <SolidColorBrush x:Key="InfoBackgroundBrush" Color="#E8F1FB" />
+            <SolidColorBrush x:Key="SuccessForegroundBrush" Color="#107C10" />
+            <SolidColorBrush x:Key="WarningForegroundBrush" Color="#9D5D00" />
+            <SolidColorBrush x:Key="ErrorForegroundBrush" Color="#A4262C" />
+            <SolidColorBrush x:Key="InfoForegroundBrush" Color="#0F6CBD" />
 
             <Style TargetType="controls:MaterialIcon">
                 <Setter Property="Width" Value="16" />
@@ -52,7 +63,7 @@
             <Style x:Key="BadgeBorderStyle" TargetType="Border">
                 <Setter Property="CornerRadius" Value="4" />
                 <Setter Property="Padding" Value="10,3" />
-                <Setter Property="Background" Value="{ThemeResource AccentFillColorSecondaryBrush}" />
+                <Setter Property="Background" Value="{StaticResource InfoBackgroundBrush}" />
             </Style>
         </ResourceDictionary>
     </Application.Resources>

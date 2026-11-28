@@ -83,6 +83,7 @@ public sealed partial class MainPage : Page
         var pageType = tag switch
         {
             "overview" => typeof(OverviewPage),
+            "kvm" => typeof(KvmPage),
             "logs" => typeof(LogsPage),
             "components" => typeof(ComponentsPage),
             "resource" => typeof(ResourceBrowserPage),
@@ -105,6 +106,7 @@ public sealed partial class MainPage : Page
         _currentTag = e.SourcePageType.Name switch
         {
             nameof(OverviewPage) => "overview",
+            nameof(KvmPage) => "kvm",
             nameof(LogsPage) => "logs",
             nameof(ComponentsPage) => "components",
             nameof(ResourceBrowserPage) => "resource",

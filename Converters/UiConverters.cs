@@ -50,29 +50,49 @@ public sealed class CountToVisibilityConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, string language) => throw new NotSupportedException();
 }
 
-public sealed class HealthToBrushConverter : IValueConverter
+internal static class StatusBrushes
 {
-    public object Convert(object value, Type targetType, object parameter, string language)
+    public static Brush Get(object? value, bool background)
     {
         var text = value?.ToString() ?? "";
-        var resource = text.Contains("严重", StringComparison.OrdinalIgnoreCase) || text.Contains("critical", StringComparison.OrdinalIgnoreCase) || text.Contains("fatal", StringComparison.OrdinalIgnoreCase)
-            ? "SystemFillColorCriticalBrush"
+        var family = text.Contains("严重", StringComparison.OrdinalIgnoreCase) || text.Contains("致命", StringComparison.OrdinalIgnoreCase) ||
+                     text.Contains("critical", StringComparison.OrdinalIgnoreCase) || text.Contains("fatal", StringComparison.OrdinalIgnoreCase)
+            ? "Error"
             : text.Contains("警告", StringComparison.OrdinalIgnoreCase) || text.Contains("warning", StringComparison.OrdinalIgnoreCase)
-                ? "SystemFillColorCautionBrush"
-                : text.Contains("正常", StringComparison.OrdinalIgnoreCase) || text.Contains("enabled", StringComparison.OrdinalIgnoreCase) || text.Contains("ok", StringComparison.OrdinalIgnoreCase)
-                    ? "SystemFillColorSuccessBrush"
-                    : "AccentFillColorDefaultBrush";
-        return Application.Current.Resources[resource] as Brush ?? new SolidColorBrush(Microsoft.UI.Colors.SlateGray);
+                ? "Warning"
+                : text.Contains("正常", StringComparison.OrdinalIgnoreCase) || text.Contains("enabled", StringComparison.OrdinalIgnoreCase) ||
+                  text.Contains("ok", StringComparison.OrdinalIgnoreCase) || text.Contains("good", StringComparison.OrdinalIgnoreCase)
+                    ? "Success"
+                    : "Info";
+        return Application.Current.Resources[$"{family}{(background ? "Background" : "Foreground")}Brush"] as Brush
+            ?? new SolidColorBrush(Microsoft.UI.Colors.SlateGray);
     }
 
+    public static Brush GetConnection(object? value, bool background) =>
+        Application.Current.Resources[$"{(value is true ? "Success" : "Error")}{(background ? "Background" : "Foreground")}Brush"] as Brush
+        ?? new SolidColorBrush(Microsoft.UI.Colors.SlateGray);
+}
+
+public sealed class HealthToBrushConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, string language) => StatusBrushes.Get(value, true);
+    public object ConvertBack(object value, Type targetType, object parameter, string language) => throw new NotSupportedException();
+}
+
+public sealed class HealthTextToBrushConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, string language) => StatusBrushes.Get(value, false);
     public object ConvertBack(object value, Type targetType, object parameter, string language) => throw new NotSupportedException();
 }
 
 public sealed class ConnectionBrushConverter : IValueConverter
 {
-    public object Convert(object value, Type targetType, object parameter, string language) =>
-        Application.Current.Resources[value is true ? "SystemFillColorSuccessBrush" : "SystemFillColorCriticalBrush"] as Brush
-        ?? new SolidColorBrush(Microsoft.UI.Colors.SlateGray);
+    public object Convert(object value, Type targetType, object parameter, string language) => StatusBrushes.GetConnection(value, true);
+    public object ConvertBack(object value, Type targetType, object parameter, string language) => throw new NotSupportedException();
+}
 
+public sealed class ConnectionTextToBrushConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, string language) => StatusBrushes.GetConnection(value, false);
     public object ConvertBack(object value, Type targetType, object parameter, string language) => throw new NotSupportedException();
 }
