@@ -8,6 +8,12 @@ public sealed class NativeKvmInput
     private readonly HashSet<VirtualKey> _pressed = [];
     private byte _modifiers;
 
+    public void Reset()
+    {
+        _pressed.Clear();
+        _modifiers = 0;
+    }
+
     public byte[] SetKey(VirtualKey key, bool down)
     {
         var modifier = ModifierFor(key);

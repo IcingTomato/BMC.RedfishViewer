@@ -43,15 +43,32 @@ public sealed class NativeKvmClient : IAsyncDisposable
     public async Task RunAsync(CancellationToken cancellationToken)
     {
         _lifetime = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        const int maxAttempts = 3;
         try
         {
-            using var handshakeTimeout = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
-            handshakeTimeout.CancelAfter(TimeSpan.FromSeconds(Math.Max(15, _client.Settings.TimeoutSeconds)));
-            await ConnectAsync(handshakeTimeout.Token);
-            using var keepAlive = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
-            var keepAliveTask = KeepAliveAsync(keepAlive.Token);
-            await ReadFramesAsync(_lifetime.Token);
-            await keepAliveTask;
+            for (var attempt = 1; attempt <= maxAttempts; attempt++)
+            {
+                try
+                {
+                    if (attempt > 1)
+                        StateChanged?.Invoke(this, $"正在重新连接（{attempt}/{maxAttempts}）…");
+                    using var handshakeTimeout = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+                    handshakeTimeout.CancelAfter(TimeSpan.FromSeconds(Math.Max(15, _client.Settings.TimeoutSeconds)));
+                    await ConnectAsync(handshakeTimeout.Token);
+                    using var keepAlive = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+                    var keepAliveTask = KeepAliveAsync(keepAlive.Token);
+                    await ReadFramesAsync(_lifetime.Token);
+                    await keepAliveTask;
+                    return;
+                }
+                catch (Exception error) when (IsTransient(error) && attempt < maxAttempts && !cancellationToken.IsCancellationRequested)
+                {
+                    var delay = attempt == 1 ? 3 : 8;
+                    StateChanged?.Invoke(this, $"连接未完成，{delay} 秒后重试（{attempt + 1}/{maxAttempts}）…");
+                    await DisconnectAsync();
+                    await Task.Delay(TimeSpan.FromSeconds(delay), _lifetime.Token);
+                }
+            }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -59,13 +76,20 @@ public sealed class NativeKvmClient : IAsyncDisposable
         catch (Exception error)
         {
             _failed = true;
-            StateChanged?.Invoke(this, $"原生 KVM 连接失败：{error.Message}");
+            var message = error is OperationCanceledException
+                ? "连接或握手超时，请确认 BMC 已启动完成"
+                : error.Message;
+            StateChanged?.Invoke(this, $"原生 KVM 连接失败：{message}");
         }
         finally
         {
             await DisconnectAsync();
         }
     }
+
+    private static bool IsTransient(Exception error) =>
+        error is OperationCanceledException or HttpRequestException or WebSocketException or
+            System.Net.Sockets.SocketException or IOException or TimeoutException;
 
     private async Task ConnectAsync(CancellationToken cancellationToken)
     {
@@ -387,6 +411,10 @@ public sealed class NativeKvmClient : IAsyncDisposable
     private async Task DisconnectAsync()
     {
         _validated = false;
+        _videoStarted = false;
+        _input.Reset();
+        _incoming.SetLength(0);
+        _incomingOffset = 0;
         if (_socket is not null)
         {
             try
@@ -398,7 +426,7 @@ public sealed class NativeKvmClient : IAsyncDisposable
                     await _socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "关闭 KVM", timeout.Token);
                 }
             }
-            catch (Exception error) when (error is not OperationCanceledException)
+            catch (Exception)
             {
             }
             _socket.Dispose();
@@ -411,12 +439,13 @@ public sealed class NativeKvmClient : IAsyncDisposable
                 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
                 await _http.DeleteAsync("/api/session", timeout.Token);
             }
-            catch (Exception error) when (error is not OperationCanceledException)
+            catch (Exception)
             {
             }
         }
         _http?.Dispose();
         _http = null;
+        _csrf = null;
         _customCa?.Dispose();
         _customCa = null;
         if (!_failed)
