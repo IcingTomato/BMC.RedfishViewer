@@ -171,7 +171,7 @@ func (d *Decoder) Decode(frame []byte) (*Frame, error) {
 	return out, nil
 }
 
-const maxResolution = 1500 // Decoder.MAX_X/Y_RESOLUTION
+const maxResolution = 4096
 
 // makeIntArray ports SOCJVVideo.MakeIntArray: pad to a multiple of 4 bytes,
 // then pack little-endian into uint32 words.

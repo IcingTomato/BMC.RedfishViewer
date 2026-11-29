@@ -59,7 +59,7 @@ public sealed class NativeKvmCodec : IDisposable
             var height = BinaryPrimitives.ReadInt32LittleEndian(header.AsSpan(4, 4));
             var pixelBytes = BinaryPrimitives.ReadInt32LittleEndian(header.AsSpan(8, 4));
             var errorBytes = BinaryPrimitives.ReadInt32LittleEndian(header.AsSpan(12, 4));
-            if (width < 0 || height < 0 || width > 1500 || height > 1500 ||
+            if (width < 0 || height < 0 || width > 4096 || height > 4096 ||
                 pixelBytes < 0 || pixelBytes != width * height * 4 || errorBytes < 0 || errorBytes > 1024 * 1024)
                 throw new InvalidDataException("原生 KVM 解码模块返回了无效帧头");
             var pixels = await ReadExactAsync(output, pixelBytes, cancellationToken);

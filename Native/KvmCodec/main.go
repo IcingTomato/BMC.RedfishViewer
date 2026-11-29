@@ -11,7 +11,7 @@ import (
 	"nvl72/kvmcodec/codec"
 )
 
-const maxFrameBytes = 16 << 20
+const maxFrameBytes = 32 << 20
 
 func decodeFrame(decoder *codec.Decoder, input []byte) (frame *codec.Frame, err error) {
 	defer func() {

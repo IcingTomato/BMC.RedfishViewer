@@ -12,8 +12,8 @@ namespace NVL72_RedfishViewer.Services.Kvm;
 
 public sealed class NativeKvmClient : IAsyncDisposable
 {
-    private const int MaxMessageBytes = 16 * 1024 * 1024;
-    private const int MaxFrameBytes = 8 * 1024 * 1024;
+    private const int MaxMessageBytes = 64 * 1024 * 1024;
+    private const int MaxFrameBytes = 32 * 1024 * 1024;
     private readonly RedfishClient _client;
     private readonly NativeKvmCodec _codec;
     private readonly CookieContainer _cookies = new();
