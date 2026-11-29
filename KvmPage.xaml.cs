@@ -1,22 +1,30 @@
-using System.Text.Json;
+using System.Diagnostics;
+using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.Web.WebView2.Core;
-using NVL72_RedfishViewer.Services;
+using Microsoft.UI.Xaml.Media.Imaging;
+using NVL72_RedfishViewer.Services.Kvm;
+using Windows.System;
+using Microsoft.UI.Input;
 
 namespace NVL72_RedfishViewer;
 
 public sealed partial class KvmPage : Page
 {
-    private RedfishClient? _client;
+    private NativeKvmClient? _client;
+    private NativeKvmCodec? _codec;
+    private CancellationTokenSource? _cancellation;
+    private Task? _runTask;
+    private WriteableBitmap? _bitmap;
     private bool _loaded;
     private bool _closing;
-    private bool _loginAttempted;
-    private bool _workflowRunning;
-    private bool _launchRequested;
-    private bool _consoleRequested;
-    private string? _profileDirectory;
+    private bool _mouseSending;
+    private int _frameWidth;
+    private int _frameHeight;
+    private byte _mouseButtons;
+    private readonly HashSet<VirtualKey> _keysDown = [];
+    private readonly Stopwatch _mouseClock = Stopwatch.StartNew();
 
     public KvmPage() => InitializeComponent();
 
@@ -25,249 +33,211 @@ public sealed partial class KvmPage : Page
         if (_loaded)
             return;
         _loaded = true;
-        _client = App.Session.SelectedHost?.Client;
-        if (_client is null)
+        var client = App.Session.SelectedHost?.Client;
+        if (client is null)
         {
             StatusText.Text = "请先在“连接与主机”页面连接 BMC";
             return;
         }
-
         try
         {
-            _profileDirectory = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "NVL72.RedfishViewer", "KvmProfiles", Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(_profileDirectory);
-            var environment = await CoreWebView2Environment.CreateWithOptionsAsync(
-                null, _profileDirectory, new CoreWebView2EnvironmentOptions());
-            await SessionView.EnsureCoreWebView2Async(environment);
-            await KvmView.EnsureCoreWebView2Async(environment);
-            ConfigureBrowser(SessionView);
-            ConfigureBrowser(KvmView);
-            SessionView.CoreWebView2.NewWindowRequested += SessionView_NewWindowRequested;
-            SessionView.CoreWebView2.NavigationCompleted += SessionView_NavigationCompleted;
-            KvmView.CoreWebView2.NavigationCompleted += KvmView_NavigationCompleted;
-            StatusText.Text = "正在登录 BMC 网页控制台…";
-            SessionView.Source = _client.BaseUri;
+            _codec = new NativeKvmCodec();
+            _client = new NativeKvmClient(client, _codec);
+            _client.FrameReceived += Client_FrameReceived;
+            _client.StateChanged += Client_StateChanged;
+            _cancellation = new CancellationTokenSource();
+            _runTask = _client.RunAsync(_cancellation.Token);
         }
         catch (Exception error)
         {
-            StatusText.Text = $"KVM 初始化失败：{error.Message}";
+            StatusText.Text = $"原生 KVM 初始化失败：{error.Message}";
         }
     }
 
-    private void ConfigureBrowser(WebView2 view)
+    private void Client_StateChanged(object? sender, string message)
     {
-        var browser = view.CoreWebView2;
-        browser.BasicAuthenticationRequested += (_, args) =>
-        {
-            if (_client is not null && IsBmcUri(args.Uri))
-            {
-                args.Response.UserName = _client.Settings.UserName;
-                args.Response.Password = _client.Settings.Password;
-            }
-        };
-        browser.ServerCertificateErrorDetected += (_, args) =>
-        {
-            args.Action = _client?.Settings.Insecure == true && IsBmcUri(args.RequestUri)
-                ? CoreWebView2ServerCertificateErrorAction.AlwaysAllow
-                : CoreWebView2ServerCertificateErrorAction.Default;
-        };
-        browser.NavigationStarting += (_, args) =>
-        {
-            if (!IsBmcUri(args.Uri))
-            {
-                args.Cancel = true;
-                StatusText.Text = "已阻止 KVM 页面跳转到其他主机";
-            }
-        };
-    }
-
-    private bool IsBmcUri(string address) =>
-        _client is not null &&
-        Uri.TryCreate(address, UriKind.Absolute, out var uri) &&
-        Uri.Compare(uri, _client.BaseUri, UriComponents.SchemeAndServer, UriFormat.Unescaped,
-            StringComparison.OrdinalIgnoreCase) == 0;
-
-    private async void SessionView_NavigationCompleted(object sender, CoreWebView2NavigationCompletedEventArgs args)
-    {
-        if (!args.IsSuccess)
-        {
-            StatusText.Text = $"BMC 网页加载失败：{args.WebErrorStatus}";
-            return;
-        }
-        await RunLoginWorkflowAsync();
-    }
-
-    private async Task RunLoginWorkflowAsync()
-    {
-        if (_workflowRunning || _consoleRequested || _closing || _client is null)
-            return;
-        _workflowRunning = true;
-        try
-        {
-            for (var attempt = 0; attempt < 90 && !_consoleRequested && !_closing; attempt++)
-            {
-                var result = await SessionView.CoreWebView2.ExecuteScriptAsync("""
-                    (() => {
-                        const login = document.getElementById('login_form');
-                        const launch = document.getElementById('download');
-                        const error = document.querySelector('.alert-danger:not(.hide)');
-                        return {
-                            login: Boolean(login && !login.classList.contains('hide') && document.getElementById('userid')),
-                            authenticated: Boolean(document.querySelector('.user-menu')) || (location.hash.length > 1 && location.hash !== '#login'),
-                            hash: location.hash,
-                            launch: Boolean(launch),
-                            disabled: launch ? launch.disabled : true,
-                            error: error ? error.innerText.trim().slice(0, 300) : ''
-                        };
-                    })()
-                    """);
-                using var state = JsonDocument.Parse(result);
-                var root = state.RootElement;
-                var login = root.GetProperty("login").GetBoolean();
-                var launch = root.GetProperty("launch").GetBoolean();
-                var hash = root.GetProperty("hash").GetString() ?? "";
-                var error = root.GetProperty("error").GetString() ?? "";
-
-                if (login)
-                {
-                    if (!_loginAttempted)
-                    {
-                        _loginAttempted = true;
-                        var username = JsonSerializer.Serialize(_client.Settings.UserName);
-                        var password = JsonSerializer.Serialize(_client.Settings.Password);
-                        await SessionView.CoreWebView2.ExecuteScriptAsync($$"""
-                            (() => {
-                                const setValue = (element, value) => {
-                                    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-                                    setter.call(element, value);
-                                    element.dispatchEvent(new Event('input', { bubbles: true }));
-                                    element.dispatchEvent(new Event('change', { bubbles: true }));
-                                };
-                                setValue(document.getElementById('userid'), {{username}});
-                                setValue(document.getElementById('password'), {{password}});
-                                document.getElementById('btn-login').click();
-                            })()
-                            """);
-                        StatusText.Text = "正在使用当前 BMC 凭据登录…";
-                    }
-                    else if (attempt >= 20 && error.Length > 0)
-                    {
-                        StatusText.Text = $"BMC 网页登录未成功：{error}";
-                        return;
-                    }
-                }
-                else if (!root.GetProperty("authenticated").GetBoolean())
-                {
-                    StatusText.Text = _loginAttempted ? "正在等待 BMC 建立网页会话…" : "正在等待 BMC 登录页面就绪…";
-                }
-                else if (!string.Equals(hash, "#remote_control", StringComparison.OrdinalIgnoreCase))
-                {
-                    await SessionView.CoreWebView2.ExecuteScriptAsync("location.hash = 'remote_control';");
-                    StatusText.Text = "正在打开 BMC 远程控制台…";
-                }
-                else if (launch && !_launchRequested)
-                {
-                    if (!root.GetProperty("disabled").GetBoolean())
-                    {
-                        _launchRequested = true;
-                        await SessionView.CoreWebView2.ExecuteScriptAsync("document.getElementById('download').click();");
-                        StatusText.Text = "正在启动 HTML5 KVM 视频与键鼠会话…";
-                    }
-                }
-                else if (launch && _launchRequested && attempt >= 30 && error.Length > 0)
-                {
-                    StatusText.Text = $"KVM 未能启动：{error}";
-                    return;
-                }
-
-                await Task.Delay(500);
-            }
-            if (!_consoleRequested && !_closing)
-                StatusText.Text = "自动打开 KVM 超时，请重新连接，或在页面中手动登录并启动 KVM";
-        }
-        catch (Exception error) when (error is InvalidOperationException or JsonException or ArgumentException)
+        DispatcherQueue.TryEnqueue(() =>
         {
             if (!_closing)
-                StatusText.Text = $"KVM 页面准备失败：{error.Message}";
+                StatusText.Text = message;
+        });
+    }
+
+    private void Client_FrameReceived(object? sender, NativeVideoFrame frame)
+    {
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (_closing)
+                return;
+            if (_bitmap is null || _frameWidth != frame.Width || _frameHeight != frame.Height)
+            {
+                _bitmap = new WriteableBitmap(frame.Width, frame.Height);
+                VideoImage.Source = _bitmap;
+                _frameWidth = frame.Width;
+                _frameHeight = frame.Height;
+                StatusText.Text = $"原生 IVTP · {frame.Width} × {frame.Height} · 点击画面后使用键盘鼠标";
+            }
+            using var stream = _bitmap.PixelBuffer.AsStream();
+            stream.Write(frame.BgraPixels, 0, frame.BgraPixels.Length);
+            _bitmap.Invalidate();
+            PlaceholderText.Visibility = Visibility.Collapsed;
+            ConsoleArea.Focus(FocusState.Programmatic);
+        });
+    }
+
+    private async void ReconnectButton_Click(object sender, RoutedEventArgs e)
+    {
+        await StopClientAsync();
+        Frame.Navigate(typeof(KvmPage));
+    }
+
+    private void ConsoleArea_GotFocus(object sender, RoutedEventArgs e)
+    {
+        if (_frameWidth > 0)
+            StatusText.Text = $"原生 IVTP · {_frameWidth} × {_frameHeight} · 键鼠输入已就绪";
+    }
+
+    private async void ConsoleArea_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (_client is null)
+            return;
+        _keysDown.Add(e.Key);
+        e.Handled = true;
+        await SendKeySafeAsync(e.Key, true);
+    }
+
+    private async void ConsoleArea_KeyUp(object sender, KeyRoutedEventArgs e)
+    {
+        if (_client is null)
+            return;
+        _keysDown.Remove(e.Key);
+        e.Handled = true;
+        await SendKeySafeAsync(e.Key, false);
+    }
+
+    private async void ConsoleArea_LostFocus(object sender, RoutedEventArgs e)
+    {
+        foreach (var key in _keysDown)
+            await SendKeySafeAsync(key, false);
+        _keysDown.Clear();
+        _mouseButtons = 0;
+    }
+
+    private async Task SendKeySafeAsync(VirtualKey key, bool down)
+    {
+        if (_client is null || _closing)
+            return;
+        try
+        {
+            await _client.SendKeyAsync(key, down, _cancellation?.Token ?? default);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            Debug.WriteLine($"KVM keyboard input: {error.Message}");
+        }
+    }
+
+    private void ConsoleArea_PointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (!ConsoleArea.Focus(FocusState.Pointer))
+            ConsoleArea.Focus(FocusState.Programmatic);
+        ConsoleArea.CapturePointer(e.Pointer);
+        _mouseButtons = MouseButtons(e.GetCurrentPoint(VideoImage).Properties);
+        SendMouse(e, 0, force: true);
+    }
+
+    private void ConsoleArea_PointerMoved(object sender, PointerRoutedEventArgs e)
+    {
+        _mouseButtons = MouseButtons(e.GetCurrentPoint(VideoImage).Properties);
+        SendMouse(e, 0, force: false);
+    }
+
+    private void ConsoleArea_PointerReleased(object sender, PointerRoutedEventArgs e)
+    {
+        _mouseButtons = MouseButtons(e.GetCurrentPoint(VideoImage).Properties);
+        SendMouse(e, 0, force: true);
+        ConsoleArea.ReleasePointerCapture(e.Pointer);
+    }
+
+    private void ConsoleArea_PointerCaptureLost(object sender, PointerRoutedEventArgs e)
+    {
+        _mouseButtons = 0;
+        SendMouse(e, 0, force: true);
+    }
+
+    private void ConsoleArea_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
+    {
+        var wheel = (sbyte)Math.Clamp(e.GetCurrentPoint(VideoImage).Properties.MouseWheelDelta / 120, -127, 127);
+        SendMouse(e, wheel, force: true);
+        e.Handled = true;
+    }
+
+    private static byte MouseButtons(PointerPointProperties properties) =>
+        (byte)((properties.IsLeftButtonPressed ? 1 : 0) |
+               (properties.IsRightButtonPressed ? 2 : 0) |
+               (properties.IsMiddleButtonPressed ? 4 : 0));
+
+    private void SendMouse(PointerRoutedEventArgs e, sbyte wheel, bool force)
+    {
+        if (_client is null || _mouseSending || _frameWidth <= 0 || _frameHeight <= 0)
+            return;
+        if (!force && _mouseClock.ElapsedMilliseconds < 33)
+            return;
+        if (VideoImage.ActualWidth <= 0 || VideoImage.ActualHeight <= 0)
+            return;
+        var scale = Math.Min(VideoImage.ActualWidth / _frameWidth, VideoImage.ActualHeight / _frameHeight);
+        var width = _frameWidth * scale;
+        var height = _frameHeight * scale;
+        var offsetX = (VideoImage.ActualWidth - width) / 2;
+        var offsetY = (VideoImage.ActualHeight - height) / 2;
+        var point = e.GetCurrentPoint(VideoImage).Position;
+        var x = Math.Clamp((point.X - offsetX) / width, 0, 1);
+        var y = Math.Clamp((point.Y - offsetY) / height, 0, 1);
+        var nativeX = (ushort)Math.Clamp(Math.Round(x * 32767), 0, 32767);
+        var nativeY = (ushort)Math.Clamp(Math.Round(y * 32767), 0, 32767);
+        _mouseClock.Restart();
+        _ = SendMouseSafeAsync(nativeX, nativeY, wheel);
+    }
+
+    private async Task SendMouseSafeAsync(ushort x, ushort y, sbyte wheel)
+    {
+        if (_client is null || _closing || _mouseSending)
+            return;
+        _mouseSending = true;
+        try
+        {
+            await _client.SendMouseAsync(_mouseButtons, x, y, wheel, _cancellation?.Token ?? default);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            Debug.WriteLine($"KVM mouse input: {error.Message}");
         }
         finally
         {
-            _workflowRunning = false;
+            _mouseSending = false;
         }
     }
 
-    private void SessionView_NewWindowRequested(object sender, CoreWebView2NewWindowRequestedEventArgs args)
-    {
-        args.Handled = true;
-        if (_closing || _consoleRequested || !Uri.TryCreate(args.Uri, UriKind.Absolute, out var uri) ||
-            !IsBmcUri(args.Uri) || !string.Equals(uri.AbsolutePath, "/viewer.html", StringComparison.OrdinalIgnoreCase))
-            return;
+    private async void KvmPage_Unloaded(object sender, RoutedEventArgs e) => await StopClientAsync();
 
-        _consoleRequested = true;
-        args.NewWindow = KvmView.CoreWebView2;
-        SessionView.Visibility = Visibility.Collapsed;
-        KvmView.Visibility = Visibility.Visible;
-        StatusText.Text = "KVM 控制台已打开，正在连接视频与键鼠会话…";
-        KvmView.Focus(FocusState.Programmatic);
-    }
-
-    private async void KvmView_NavigationCompleted(object sender, CoreWebView2NavigationCompletedEventArgs args)
-    {
-        if (!args.IsSuccess)
-        {
-            StatusText.Text = $"KVM 控制台加载失败：{args.WebErrorStatus}";
-            return;
-        }
-
-        try
-        {
-            for (var attempt = 0; attempt < 40 && !_closing; attempt++)
-            {
-                var result = await KvmView.CoreWebView2.ExecuteScriptAsync(
-                    "Boolean(window._video && window._video.running)");
-                if (result == "true")
-                {
-                    await KvmView.CoreWebView2.ExecuteScriptAsync("document.getElementById('kvm_textbox')?.focus();");
-                    KvmView.Focus(FocusState.Programmatic);
-                    StatusText.Text = "KVM 已连接。点击画面后，可用键盘鼠标控制操作系统；组合键请使用控制台菜单发送";
-                    return;
-                }
-                await Task.Delay(500);
-            }
-            if (!_closing)
-                StatusText.Text = "控制台已打开。若未显示画面，请使用控制台中的 Start KVM，或点击“重新连接”";
-        }
-        catch (InvalidOperationException) when (_closing)
-        {
-        }
-    }
-
-    private void ReconnectButton_Click(object sender, RoutedEventArgs e) => Frame.Navigate(typeof(KvmPage));
-
-    private async void KvmPage_Unloaded(object sender, RoutedEventArgs e)
+    private async Task StopClientAsync()
     {
         _closing = true;
-        SessionView.Close();
-        KvmView.Close();
-        if (_profileDirectory is null)
-            return;
-        for (var attempt = 0; attempt < 8; attempt++)
+        try
         {
-            try
-            {
-                Directory.Delete(_profileDirectory, recursive: true);
-                return;
-            }
-            catch (IOException) when (attempt < 7)
-            {
-                await Task.Delay(250);
-            }
-            catch (UnauthorizedAccessException)
-            {
-                return;
-            }
+            _cancellation?.Cancel();
+            if (_client is not null)
+                await _client.DisposeAsync();
+            if (_runTask is not null)
+                await _runTask;
         }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            Debug.WriteLine($"KVM shutdown: {error.Message}");
+        }
+        _codec?.Dispose();
+        _cancellation?.Dispose();
+        _client = null;
+        _runTask = null;
     }
 }

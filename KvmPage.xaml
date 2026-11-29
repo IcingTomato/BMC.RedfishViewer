@@ -7,6 +7,8 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     Loaded="KvmPage_Loaded"
     Unloaded="KvmPage_Unloaded"
+    PreviewKeyDown="ConsoleArea_KeyDown"
+    PreviewKeyUp="ConsoleArea_KeyUp"
     mc:Ignorable="d">
     <Grid>
         <Grid.RowDefinitions>
@@ -20,17 +22,37 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="远程 KVM" Style="{StaticResource PageTitleTextBlockStyle}" />
-                <TextBlock Text="使用 BMC 原生 HTML5 控制台。点击画面后，可用键盘鼠标控制操作系统。" Style="{StaticResource SecondaryTextBlockStyle}" Margin="0,6,0,0" />
+                <TextBlock Text="原生 KVM" Style="{StaticResource PageTitleTextBlockStyle}" />
+                <TextBlock Text="不加载 BMC 网页；直接通过 IVTP 接收画面，并发送 USB HID 键盘鼠标输入。" Style="{StaticResource SecondaryTextBlockStyle}" Margin="0,6,0,0" />
             </StackPanel>
             <Button Grid.Column="1" Content="重新连接" Click="ReconnectButton_Click" />
         </Grid>
         <Border Grid.Row="1" Padding="24,0" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
-            <TextBlock x:Name="StatusText" Text="正在加载 KVM 控制台…" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,0,0,10" />
+            <TextBlock x:Name="StatusText" Text="正在初始化原生 KVM…" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,0,0,10" />
         </Border>
         <Grid Grid.Row="2" Background="Black">
-            <WebView2 x:Name="SessionView" DefaultBackgroundColor="Black" />
-            <WebView2 x:Name="KvmView" Visibility="Collapsed" DefaultBackgroundColor="Black" />
+            <Button
+                x:Name="ConsoleArea"
+                AutomationProperties.AutomationId="ConsoleArea"
+                AutomationProperties.Name="远程 KVM 画面"
+                HorizontalContentAlignment="Stretch"
+                VerticalContentAlignment="Stretch"
+                Background="Black"
+                BorderThickness="0"
+                Padding="0"
+                UseSystemFocusVisuals="False"
+                AllowFocusOnInteraction="True"
+                IsTabStop="True"
+                GotFocus="ConsoleArea_GotFocus"
+                LostFocus="ConsoleArea_LostFocus"
+                PointerPressed="ConsoleArea_PointerPressed"
+                PointerMoved="ConsoleArea_PointerMoved"
+                PointerReleased="ConsoleArea_PointerReleased"
+                PointerCaptureLost="ConsoleArea_PointerCaptureLost"
+                PointerWheelChanged="ConsoleArea_PointerWheelChanged">
+                <Image x:Name="VideoImage" Stretch="Uniform" />
+            </Button>
+            <TextBlock x:Name="PlaceholderText" Text="等待原生视频帧…" Foreground="#FFAAAAAA" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
         </Grid>
     </Grid>
 </Page>

@@ -13,7 +13,7 @@
 - **日志中心**：查询 IPMI SEL、HGX 和其他日志服务，支持时间范围、级别、数量和文本筛选。
 - **部件信息**：浏览 CPU、GPU、内存、存储、网络、PCIe、BIOS、风扇、电源、传感器、固件、账号、证书、事件和任务。
 - **GPU 显存**：单独识别 GPU DRAM，读取并展示 `MemoryMetrics`，不与系统内存混淆。
-- **远程 KVM**：内嵌 MegaRAC SP-X 原生 HTML5 控制台，自动登录并显示视频，可通过键盘鼠标控制操作系统。
+- **远程 KVM**：不加载 BMC 网页，直接通过 IVTP 接收 ASPEED 视频，并通过 USB HID 控制操作系统。
 - **资源浏览器**：逐层查看 Redfish 动态 JSON、集合成员、分页、链接和原始 JSON。
 - **导出**：导出 UTF-8 文本和原始 JSON。
 - **ClearLog**：在资源明确声明 `LogService.ClearLog` 时，可通过确认对话框清除对应日志。
@@ -45,7 +45,7 @@ ClearLog 功能只执行资源明确声明的 `LogService.ClearLog`。电源控�
 
 - Windows 10 1809（build 17763）或更高版本，x64。
 - 无需安装 Python、.NET Runtime、Visual Studio 或 Windows App SDK。
-- 远程 KVM 需要 Microsoft Edge WebView2 Runtime；其他查看功能不依赖浏览器。
+- 运行程序不需要 Go、Python、浏览器或 WebView2 Runtime；单文件已包含原生视频解码器。
 - 下载 Release 中的 `NVL72.RedfishViewer.exe`，直接运行即可。
 
 ### 连接 BMC
@@ -106,13 +106,16 @@ ClearLog 是**不可撤销的破坏性操作**。执行前建议先导出 JSON �
 
 ## 远程 KVM
 
-在左侧选择“远程 KVM”，应用会使用当前主机的凭据登录 MegaRAC SP-X 网页，并将原生 HTML5 控制台嵌入应用窗口。视频、键盘和鼠标输入由 BMC 自带控制台处理，不需要额外打开浏览器。
+在左侧选择“远程 KVM”，应用会使用当前主机的凭据创建 MegaRAC SP-X 会话，获取 `/api/kvm/token`，再直接连接 `/kvm` WebSocket。页面不创建 WebView，也不调用原 BMC HTML5 控制台。
 
-- 仅允许控制台访问当前 BMC 的协议、地址和端口。
-- 自签名证书设置与 Redfish 连接共用；HTTP 连接不会被加密。
-- 点击“重新连接”会关闭当前控制台并重新登录。
-- 组合键可通过控制台菜单发送；远程输入会直接控制操作系统，请确认当前主机和操作内容。
-- 当前自动登录流程针对 MegaRAC SP-X；其他 BMC 厂商的网页可能需要手动登录，或不受支持。
+- C# 客户端负责 HTTP 会话、IVTP 验证、连续包解析、视频分片重组、保活和 USB HID 输入。
+- 原生 Go 解码模块将 ASPEED VQ/JPEG/RC4 视频流转换为 BGRA 帧，由 WinUI 直接显示。
+- 键盘使用 US HID 用法码，鼠标使用绝对坐标；远程输入会直接控制操作系统，请确认当前主机和操作内容。
+- 自签名证书和自定义 CA 设置与 Redfish 连接共用；HTTP 连接不会被加密。
+- 点击“重新连接”会停止当前会话并重新登录；离开页面会关闭视频连接并尝试注销 HTTP 会话。
+- BMC 启动初期或网络中断时，最多自动尝试三次连接，退避间隔为 3 秒和 8 秒；认证或协议拒绝不会自动重试。
+- 当前协议适配 MegaRAC SP-X，不代表其他 BMC 厂商也兼容。标准 Redfish 的 `GraphicalConsole` 仅用于能力确认，不提供视频帧。
+- 强制键鼠加密协商暂未实现；遇到此类控制包会显示提示，不会误报键鼠可用。
 
 ## 从源码构建
 
@@ -142,6 +145,15 @@ dotnet publish -c Release -r win-x64 --self-contained true `
 publish/single-file/NVL72.RedfishViewer.exe
 ```
 
+### 重新构建原生解码器
+
+项目已包含编译好的 `Native/KvmCodec.exe`，正常构建 WinUI 不需要安装 Go。只有修改 `Native/KvmCodec` 中的 Go 源码时，才需要 Go 1.24.5 或更高版本：
+
+```powershell
+cd Native/KvmCodec
+go build -trimpath -ldflags "-s -w" -o ../KvmCodec.exe .
+```
+
 ## 项目结构
 
 ```text
@@ -149,6 +161,8 @@ Controls/       Material 图标控件
 Converters/     XAML 状态转换器
 Models/         Redfish 与展示模型
 Services/       HTTP、Redfish 发现、会话、导出与设置
+Services/Kvm/   原生 IVTP、WebSocket、USB HID 与解码进程接口
+Native/KvmCodec/ Go ASPEED 视频解码器及第三方许可证
 ViewModels/     各页面的 MVVM 状态和命令
 Assets/         应用与 Material 图标
 *.xaml          WinUI 页面和窗口
@@ -157,6 +171,7 @@ Assets/         应用与 Material 图标
 ## 第三方资源
 
 - Material Design / Pictogrammers 图标许可证见 [`Assets/Material/LICENSE.txt`](Assets/Material/LICENSE.txt)。
+- 原生 ASPEED 解码器及 HID 格式参考 [`BadCoder1337/rd450x-console`](https://github.com/BadCoder1337/rd450x-console)（MIT，Anton Musin），许可证见 [`Native/KvmCodec/LICENSE.txt`](Native/KvmCodec/LICENSE.txt) 和 [`Services/Kvm/LICENSE.txt`](Services/Kvm/LICENSE.txt)。
 - 应用图标来自 Windows 自带的 `netcenter.dll`，其使用仍受 Microsoft 相应条款约束。
 - MIT 许可证适用于本项目原创源码，不改变第三方组件及资源的原始许可证。
 
