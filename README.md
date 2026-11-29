@@ -2,7 +2,7 @@
 
 一个面向 NVL72 / GB200 / GB300 管理场景的 Windows Redfish 查看器。使用 C# 与 WinUI 3 编写，支持多 BMC 查询、日志分析、GPU 显存指标和完整资源浏览。
 
-- **下载即用：** [NVL72.RedfishViewer v1.0.0](https://github.com/IcingTomato/NVL72.RedfishViewer/releases/tag/v1.0.0)
+- **下载即用：** [NVL72.RedfishViewer v1.1.0](https://github.com/IcingTomato/NVL72.RedfishViewer/releases/tag/v1.1.0)
 - **作者：** [Github@IcingTomato](https://github.com/IcingTomato) · [icing.fun](https://icing.fun)
 - **许可证：** [MIT License](LICENSE)
 
@@ -13,7 +13,8 @@
 - **日志中心**：查询 IPMI SEL、HGX 和其他日志服务，支持时间范围、级别、数量和文本筛选。
 - **部件信息**：浏览 CPU、GPU、内存、存储、网络、PCIe、BIOS、风扇、电源、传感器、固件、账号、证书、事件和任务。
 - **GPU 显存**：单独识别 GPU DRAM，读取并展示 `MemoryMetrics`，不与系统内存混淆。
-- **远程 KVM**：不加载 BMC 网页，直接通过 IVTP 接收 ASPEED 视频，并通过 USB HID 控制操作系统。
+- **远程 KVM**：不加载 BMC 网页，直接通过 IVTP 接收 ASPEED 视频，支持 1080p/4K 和断线自动重试，可通过 USB HID 控制操作系统。
+- **电源控制**：开机、正常关机、强制断电、强制重启和电源循环，均在执行前二次确认。
 - **资源浏览器**：逐层查看 Redfish 动态 JSON、集合成员、分页、链接和原始 JSON。
 - **导出**：导出 UTF-8 文本和原始 JSON。
 - **ClearLog**：在资源明确声明 `LogService.ClearLog` 时，可通过确认对话框清除对应日志。
@@ -26,6 +27,12 @@
 支持 HTTPS、自签名证书、自定义 CA、并发连接、逐机错误显示，以及密码显示/隐藏。
 
 ![连接与主机](docs/images/connection.png)
+
+### 原生 KVM
+
+不依赖 BMC 网页或 WebView2，使用原生 IVTP 视频和 USB HID 键鼠，支持分辨率变化与断线重连。
+
+![原生 KVM](docs/images/kvm-native.png)
 
 ### 日志中心
 
@@ -109,7 +116,7 @@ ClearLog 是**不可撤销的破坏性操作**。执行前建议先导出 JSON �
 在左侧选择“远程 KVM”，应用会使用当前主机的凭据创建 MegaRAC SP-X 会话，获取 `/api/kvm/token`，再直接连接 `/kvm` WebSocket。页面不创建 WebView，也不调用原 BMC HTML5 控制台。
 
 - C# 客户端负责 HTTP 会话、IVTP 验证、连续包解析、视频分片重组、保活和 USB HID 输入。
-- 原生 Go 解码模块将 ASPEED VQ/JPEG/RC4 视频流转换为 BGRA 帧，由 WinUI 直接显示。
+- 原生 Go 解码模块将 ASPEED VQ/JPEG/RC4 视频流转换为 BGRA 帧，由 WinUI 直接显示，支持最高 4096×4096 分辨率。
 - 键盘使用 US HID 用法码，鼠标使用绝对坐标；远程输入会直接控制操作系统，请确认当前主机和操作内容。
 - 自签名证书和自定义 CA 设置与 Redfish 连接共用；HTTP 连接不会被加密。
 - 点击“重新连接”会停止当前会话并重新登录；离开页面会关闭视频连接并尝试注销 HTTP 会话。
