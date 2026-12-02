@@ -8,7 +8,7 @@ public static class ExportFormatter
     public static string Overview(string host, Models.RedfishResource rootResource, IReadOnlyList<OwnerResource> owners, IReadOnlyList<string> errors)
     {
         var text = new StringBuilder();
-        text.AppendLine("NVL72 Redfish 摘要").AppendLine($"主机: {host}").AppendLine($"URL: {rootResource.Url}");
+        text.AppendLine("BMC Redfish Viewer 摘要").AppendLine($"主机: {host}").AppendLine($"URL: {rootResource.Url}");
         foreach (var pair in RedfishJson.SummaryPairs(rootResource.Data))
             text.AppendLine($"{pair.Name}: {pair.Value}");
         foreach (var owner in owners)

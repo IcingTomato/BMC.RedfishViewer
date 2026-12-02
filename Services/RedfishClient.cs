@@ -47,7 +47,7 @@ public sealed class RedfishClient : IDisposable
         };
         _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         _httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Accept-Encoding", "identity");
-        _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("NVL72-Redfish-WinUI/1.0.0");
+        _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("BMC-RedfishViewer-WinUI/1.2.0");
         var token = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{Settings.UserName}:{Settings.Password}"));
         _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", token);
     }

@@ -110,7 +110,7 @@ public sealed class NativeKvmClient : IAsyncDisposable
             Timeout = TimeSpan.FromSeconds(_client.Settings.TimeoutSeconds)
         };
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("NVL72-Redfish-NativeKvm/1.0");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("BMC-RedfishViewer-NativeKvm/1.2.0");
 
         using (var content = new FormUrlEncodedContent(
         [

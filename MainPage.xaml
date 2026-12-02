@@ -22,7 +22,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="NVL72 Redfish 查看器" Style="{StaticResource SectionTitleTextBlockStyle}" />
+                    <TextBlock Text="BMC Redfish Viewer" Style="{StaticResource SectionTitleTextBlockStyle}" />
                     <TextBlock Text="查询与日志管理" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,2,0,0" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">

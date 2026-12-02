@@ -1,8 +1,8 @@
-# NVL72.RedfishViewer
+# BMC Redfish Viewer
 
-一个面向 NVL72 / GB200 / GB300 管理场景的 Windows Redfish 查看器。使用 C# 与 WinUI 3 编写，支持多 BMC 查询、日志分析、GPU 显存指标和完整资源浏览。
+一个面向通用 BMC 管理场景的 Windows Redfish 查看器，支持 NVL72 / GB200 / GB300。使用 C# 与 WinUI 3 编写，支持多 BMC 查询、日志分析、GPU 显存指标和完整资源浏览。
 
-- **下载即用：** [NVL72.RedfishViewer v1.1.0](https://github.com/IcingTomato/NVL72.RedfishViewer/releases/tag/v1.1.0)
+- **下载即用：** [BMC.RedfishViewer v1.2.0](https://github.com/IcingTomato/BMC.RedfishViewer/releases/tag/v1.2.0)
 - **作者：** [Github@IcingTomato](https://github.com/IcingTomato) · [icing.fun](https://icing.fun)
 - **许可证：** [MIT License](LICENSE)
 
@@ -53,7 +53,7 @@ ClearLog 功能只执行资源明确声明的 `LogService.ClearLog`。电源控�
 - Windows 10 1809（build 17763）或更高版本，x64。
 - 无需安装 Python、.NET Runtime、Visual Studio 或 Windows App SDK。
 - 运行程序不需要 Go、Python、浏览器或 WebView2 Runtime；单文件已包含原生视频解码器。
-- 下载 Release 中的 `NVL72.RedfishViewer.exe`，直接运行即可。
+- 下载 Release 中的 `BMC.RedfishViewer.exe`，直接运行即可。
 
 ### 连接 BMC
 
@@ -149,7 +149,7 @@ dotnet publish -c Release -r win-x64 --self-contained true `
 输出文件：
 
 ```text
-publish/single-file/NVL72.RedfishViewer.exe
+publish/single-file/BMC.RedfishViewer.exe
 ```
 
 ### 重新构建原生解码器

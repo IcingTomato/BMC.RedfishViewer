@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    Title="NVL72 Redfish 查看器"
+    Title="BMC Redfish Viewer"
     mc:Ignorable="d">
     <Window.SystemBackdrop>
         <MicaBackdrop />
@@ -15,7 +15,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <TitleBar x:Name="AppTitleBar" Title="NVL72 Redfish 查看器">
+        <TitleBar x:Name="AppTitleBar" Title="BMC Redfish Viewer">
             <TitleBar.IconSource>
                 <ImageIconSource ImageSource="Assets/AppIcon.png" />
             </TitleBar.IconSource>
