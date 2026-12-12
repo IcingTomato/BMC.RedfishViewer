@@ -53,6 +53,33 @@ public sealed partial class OverviewPage : Page
             await ViewModel.ResetPowerAsync(action.ResetType);
     }
 
+    private async void RestartBmcButton_Click(object sender, RoutedEventArgs e)
+    {
+        var content = new StackPanel { Spacing = 12 };
+        content.Children.Add(new TextBlock
+        {
+            Text = "这将重启 BMC 管理控制器，而不是服务器操作系统。BMC 会暂时离线，Redfish、KVM 和电源控制将不可用。确定继续吗？",
+            TextWrapping = TextWrapping.Wrap
+        });
+        content.Children.Add(new TextBlock
+        {
+            Text = ViewModel.BmcResetTarget,
+            TextWrapping = TextWrapping.Wrap,
+            Style = Application.Current.Resources["CaptionWrapTextBlockStyle"] as Style
+        });
+        var confirmation = await new ContentDialog
+        {
+            Title = "确认重启 BMC",
+            Content = content,
+            PrimaryButtonText = "重启 BMC",
+            CloseButtonText = "取消",
+            DefaultButton = ContentDialogButton.Close,
+            XamlRoot = XamlRoot
+        }.ShowAsync();
+        if (confirmation == ContentDialogResult.Primary)
+            await ViewModel.RestartBmcAsync();
+    }
+
     private void OpenCardResource_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button { DataContext: OverviewCard card })

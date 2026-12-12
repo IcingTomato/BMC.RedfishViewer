@@ -42,6 +42,12 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <Button x:Name="RestartBmcButton" Click="RestartBmcButton_Click" Visibility="{x:Bind ViewModel.HasBmcReset, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" Padding="6,4" Margin="0,0,4,0" ToolTipService.ToolTip="重启 BMC 管理控制器，不重启服务器操作系统">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <controls:MaterialIcon Kind="ForceRestart" Width="12" Height="12" />
+                        <TextBlock Text="重启 BMC" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
                 <Button Content="刷新" Command="{x:Bind ViewModel.RefreshCommand}" />
                 <Button Content="取消" Command="{x:Bind ViewModel.CancelCommand}" IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
                 <Button Content="导出文本" Command="{x:Bind ViewModel.ExportTextCommand}" />

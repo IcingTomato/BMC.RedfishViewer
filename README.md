@@ -14,7 +14,7 @@
 - **部件信息**：浏览 CPU、GPU、内存、存储、网络、PCIe、BIOS、风扇、电源、传感器、固件、账号、证书、事件和任务。
 - **GPU 显存**：单独识别 GPU DRAM，读取并展示 `MemoryMetrics`，不与系统内存混淆。
 - **远程 KVM**：不加载 BMC 网页，直接通过 IVTP 接收 ASPEED 视频，支持 1080p/4K 和断线自动重试，可通过 USB HID 控制操作系统。
-- **电源控制**：开机、正常关机、强制断电、强制重启和电源循环，均在执行前二次确认。
+- **电源与 BMC 控制**：开机、正常关机、强制断电、强制重启和电源循环，也可独立重启 BMC 管理控制器，均需二次确认。
 - **资源浏览器**：逐层查看 Redfish 动态 JSON、集合成员、分页、链接和原始 JSON。
 - **导出**：导出 UTF-8 文本和原始 JSON。
 - **ClearLog**：在资源明确声明 `LogService.ClearLog` 时，可通过确认对话框清除对应日志。
@@ -99,7 +99,7 @@ ClearLog 是**不可撤销的破坏性操作**。执行前建议先导出 JSON �
 - 仅向同源的 `LogService.ClearLog` 目标发送一次 `POST {}`，不自动重试。
 - ClearLog 功能不会自动重试或执行其他日志相关 Action。
 
-## 电源操作
+## 电源与 BMC 操作
 
 当系统资源声明 `ComputerSystem.Reset` 时，整机摘要工具栏会显示五个 Material 图标按钮：
 
@@ -110,6 +110,12 @@ ClearLog 是**不可撤销的破坏性操作**。执行前建议先导出 JSON �
 - `PowerCycle`：断电后重新上电。
 
 每次执行前都必须二次确认。应用仅向同源的 `/Actions/ComputerSystem.Reset` 发送对应 `ResetType`，不会自动重试，也不会执行其他电源相关 Action。强制断电、重启和电源循环可能中断业务或导致数据丢失。
+
+### 重启 BMC
+
+当 Manager 资源声明 `Manager.Reset` 时，同一工具栏会显示“重启 BMC”。如果 Manager 集合中未声明，应用仅额外检查一次 `/redfish/v1/Managers/Self`；未提供该 Action 时不显示按钮。
+
+该操作只重启 BMC 管理控制器，不重启服务器操作系统。执行前会显示警告和目标地址，确认后仅向同源的 `/Actions/Manager.Reset` 发送一次 `POST {"ResetType":"ForceRestart"}`，不自动重试。BMC 重启期间，Redfish、KVM 和电源控制可能暂时不可用，请稍后刷新或重新连接。
 
 ## 远程 KVM
 

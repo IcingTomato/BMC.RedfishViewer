@@ -154,6 +154,20 @@ public sealed class RedfishClient : IDisposable
         var uri = MakeUri(target);
         if (!uri.AbsolutePath.EndsWith("/Actions/ComputerSystem.Reset", StringComparison.OrdinalIgnoreCase))
             throw new RedfishError("Reset target 不符合预期路径", uri.AbsoluteUri);
+        await SendResetAsync(uri, resetType, "电源操作", cancellationToken);
+    }
+
+    public async Task ResetManagerAsync(string target, CancellationToken cancellationToken = default)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        var uri = MakeUri(target);
+        if (!uri.AbsolutePath.EndsWith("/Actions/Manager.Reset", StringComparison.OrdinalIgnoreCase))
+            throw new RedfishError("Manager Reset target 不符合预期路径", uri.AbsoluteUri);
+        await SendResetAsync(uri, "ForceRestart", "BMC 重启", cancellationToken);
+    }
+
+    private async Task SendResetAsync(Uri uri, string resetType, string operationName, CancellationToken cancellationToken)
+    {
         using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeoutSource.CancelAfter(TimeSpan.FromSeconds(Settings.TimeoutSeconds));
         using var request = new HttpRequestMessage(HttpMethod.Post, uri)
@@ -166,7 +180,7 @@ public sealed class RedfishClient : IDisposable
             var body = await ReadErrorBodyAsync(response, timeoutSource.Token);
             var message = RedfishJson.ErrorMessage(body);
             if (string.IsNullOrEmpty(message))
-                message = response.ReasonPhrase ?? "电源操作失败";
+                message = response.ReasonPhrase ?? $"{operationName}失败";
             throw new RedfishError(message, uri.AbsoluteUri, response.StatusCode);
         }
         var responseBody = await ReadErrorBodyAsync(response, timeoutSource.Token);
@@ -194,7 +208,7 @@ public sealed class RedfishClient : IDisposable
                     message = $"{message} {resolution}";
             }
             if (string.IsNullOrWhiteSpace(message))
-                message = $"电源操作未执行（TaskState: {state}）";
+                message = $"{operationName}未执行（TaskState: {state}）";
             throw new RedfishError(message, uri.AbsoluteUri, response.StatusCode);
         }
         catch (JsonException)

@@ -30,6 +30,8 @@ public sealed partial class OverviewViewModel : PageViewModelBase
     ];
     [ObservableProperty] public partial bool HasPowerControl { get; set; }
     [ObservableProperty] public partial string PowerResetTarget { get; set; } = "";
+    [ObservableProperty] public partial bool HasBmcReset { get; set; }
+    [ObservableProperty] public partial string BmcResetTarget { get; set; } = "";
     public ObservableCollection<PropertyRow> RootProperties { get; } = [];
     public ObservableCollection<OverviewCard> Cards { get; } = [];
     public ObservableCollection<string> ReadErrors { get; } = [];
@@ -49,15 +51,40 @@ public sealed partial class OverviewViewModel : PageViewModelBase
             PowerResetTarget = "";
             foreach (var owner in _owners.Where(owner => owner.Kind == "Systems"))
             {
-                if (RedfishJson.GetProperty(owner.Data, "Actions") is not JsonObject actions)
-                    continue;
-                var reset = actions.FirstOrDefault(pair => pair.Key.EndsWith("ComputerSystem.Reset", StringComparison.OrdinalIgnoreCase));
-                var target = RedfishJson.GetString(reset.Value, "target") ?? "";
+                var target = ActionTarget(owner.Data, "ComputerSystem.Reset");
                 if (target.Length > 0)
                 {
                     PowerResetTarget = target;
                     HasPowerControl = true;
                     break;
+                }
+            }
+            HasBmcReset = false;
+            BmcResetTarget = "";
+            foreach (var owner in _owners.Where(owner => owner.Kind == "Managers"))
+            {
+                var target = ActionTarget(owner.Data, "Manager.Reset");
+                if (target.Length > 0)
+                {
+                    BmcResetTarget = target;
+                    HasBmcReset = true;
+                    break;
+                }
+            }
+            if (!HasBmcReset)
+            {
+                try
+                {
+                    var manager = await service.Client.GetAsync("/redfish/v1/Managers/Self", cancellationToken: cancellationToken, retries: 0);
+                    var target = ActionTarget(manager.Data, "Manager.Reset");
+                    if (target.Length > 0)
+                    {
+                        BmcResetTarget = target;
+                        HasBmcReset = true;
+                    }
+                }
+                catch (RedfishError)
+                {
                 }
             }
             RootProperties.Clear();
@@ -89,6 +116,26 @@ public sealed partial class OverviewViewModel : PageViewModelBase
             await service.Client.ResetSystemAsync(PowerResetTarget, resetType, cancellationToken);
             StatusMessage = $"已发送 {resetType} 电源操作；请刷新确认实际状态";
         }, $"正在发送 {resetType} 电源操作…");
+    }
+
+    public async Task RestartBmcAsync()
+    {
+        if (!HasBmcReset)
+            return;
+        await RunOperationAsync(async cancellationToken =>
+        {
+            var service = Session.CurrentService ?? throw new InvalidOperationException("请先在“连接”页面添加 BMC");
+            await service.Client.ResetManagerAsync(BmcResetTarget, cancellationToken);
+            StatusMessage = "BMC 重启请求已接受；管理连接可能中断，请稍后刷新或重新连接";
+        }, "正在发送 BMC ForceRestart 重启请求…");
+    }
+
+    private static string ActionTarget(JsonNode? data, string actionName)
+    {
+        if (RedfishJson.GetProperty(data, "Actions") is not JsonObject actions)
+            return "";
+        var action = actions.FirstOrDefault(pair => pair.Key.EndsWith(actionName, StringComparison.OrdinalIgnoreCase));
+        return RedfishJson.GetString(action.Value, "target") ?? "";
     }
 
     [RelayCommand]
