@@ -161,8 +161,8 @@ public sealed class RedfishClient : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         var uri = MakeUri(target);
-        if (!uri.AbsolutePath.EndsWith("/Actions/Manager.Reset", StringComparison.OrdinalIgnoreCase))
-            throw new RedfishError("Manager Reset target 不符合预期路径", uri.AbsoluteUri);
+        if (!uri.AbsolutePath.Equals("/redfish/v1/Managers/Self/Actions/Manager.Reset", StringComparison.OrdinalIgnoreCase))
+            throw new RedfishError("Manager Reset target 必须使用 /redfish/v1/Managers/Self/Actions/Manager.Reset", uri.AbsoluteUri);
         await SendResetAsync(uri, "ForceRestart", "BMC 重启", cancellationToken);
     }
 

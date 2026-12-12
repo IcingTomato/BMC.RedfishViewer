@@ -61,30 +61,26 @@ public sealed partial class OverviewViewModel : PageViewModelBase
             }
             HasBmcReset = false;
             BmcResetTarget = "";
-            foreach (var owner in _owners.Where(owner => owner.Kind == "Managers"))
+            var selfManager = _owners.FirstOrDefault(owner => owner.Kind == "Managers" &&
+                service.Client.MakeUri(owner.Url).AbsolutePath.Equals("/redfish/v1/Managers/Self", StringComparison.OrdinalIgnoreCase));
+            JsonNode? managerData = selfManager?.Data;
+            if (managerData is null)
             {
-                var target = ActionTarget(owner.Data, "Manager.Reset");
+                try
+                {
+                    managerData = (await service.Client.GetAsync("/redfish/v1/Managers/Self", cancellationToken: cancellationToken, retries: 0)).Data;
+                }
+                catch (RedfishError)
+                {
+                }
+            }
+            if (managerData is not null)
+            {
+                var target = ActionTarget(managerData, "Manager.Reset");
                 if (target.Length > 0)
                 {
                     BmcResetTarget = target;
                     HasBmcReset = true;
-                    break;
-                }
-            }
-            if (!HasBmcReset)
-            {
-                try
-                {
-                    var manager = await service.Client.GetAsync("/redfish/v1/Managers/Self", cancellationToken: cancellationToken, retries: 0);
-                    var target = ActionTarget(manager.Data, "Manager.Reset");
-                    if (target.Length > 0)
-                    {
-                        BmcResetTarget = target;
-                        HasBmcReset = true;
-                    }
-                }
-                catch (RedfishError)
-                {
                 }
             }
             RootProperties.Clear();

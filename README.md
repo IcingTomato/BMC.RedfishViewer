@@ -113,9 +113,9 @@ ClearLog 是**不可撤销的破坏性操作**。执行前建议先导出 JSON �
 
 ### 重启 BMC
 
-当 Manager 资源声明 `Manager.Reset` 时，同一工具栏会显示“重启 BMC”。如果 Manager 集合中未声明，应用仅额外检查一次 `/redfish/v1/Managers/Self`；未提供该 Action 时不显示按钮。
+仅当 `/redfish/v1/Managers/Self` 声明 `Manager.Reset` 时，同一工具栏会显示“重启 BMC”。如果 Manager 集合中未包含 Self，应用仅额外检查一次该资源；未提供此 Action 时不显示按钮。应用不会回退到 `HGX_BMC_0` 等其他管理控制器，避免在多控制器设备上误重启非主 BMC。
 
-该操作只重启 BMC 管理控制器，不重启服务器操作系统。执行前会显示警告和目标地址，确认后仅向同源的 `/Actions/Manager.Reset` 发送一次 `POST {"ResetType":"ForceRestart"}`，不自动重试。BMC 重启期间，Redfish、KVM 和电源控制可能暂时不可用，请稍后刷新或重新连接。
+该操作只重启 Self 代表的主 BMC 管理控制器，不重启服务器操作系统。执行前会显示警告和目标地址，确认后仅向同源的 `/redfish/v1/Managers/Self/Actions/Manager.Reset` 发送一次 `POST {"ResetType":"ForceRestart"}`，不自动重试。BMC 重启期间，Redfish、KVM 和电源控制可能暂时不可用，请稍后刷新或重新连接。
 
 ## 远程 KVM
 
