@@ -2,7 +2,7 @@
 
 一个面向通用 BMC 管理场景的 Windows Redfish 查看器，支持 NVL72 / GB200 / GB300。使用 C# 与 WinUI 3 编写，支持多 BMC 查询、日志分析、GPU 显存指标和完整资源浏览。
 
-- **下载即用：** [BMC.RedfishViewer v1.2.0](https://github.com/IcingTomato/BMC.RedfishViewer/releases/tag/v1.2.0)
+- **下载即用：** [BMC.RedfishViewer v1.3.0](https://github.com/IcingTomato/BMC.RedfishViewer/releases/tag/v1.3.0)
 - **作者：** [Github@IcingTomato](https://github.com/IcingTomato) · [icing.fun](https://icing.fun)
 - **许可证：** [MIT License](LICENSE)
 
