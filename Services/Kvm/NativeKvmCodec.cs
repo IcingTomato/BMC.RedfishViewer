@@ -15,7 +15,7 @@ public sealed class NativeKvmCodec : IDisposable
     {
         var executable = Path.Combine(AppContext.BaseDirectory, "Native", "KvmCodec.exe");
         if (!File.Exists(executable))
-            throw new FileNotFoundException("原生 KVM 解码模块未找到", executable);
+            throw new FileNotFoundException("Native KVM decoder was not found", executable);
         _process = new Process
         {
             StartInfo = new ProcessStartInfo
@@ -30,7 +30,7 @@ public sealed class NativeKvmCodec : IDisposable
             EnableRaisingEvents = true
         };
         if (!_process.Start())
-            throw new InvalidOperationException("无法启动原生 KVM 解码模块");
+            throw new InvalidOperationException("Unable to start the native KVM decoder");
         _process.ErrorDataReceived += (_, args) =>
         {
             if (!string.IsNullOrWhiteSpace(args.Data))
@@ -46,7 +46,7 @@ public sealed class NativeKvmCodec : IDisposable
         try
         {
             if (_process.HasExited)
-                throw new InvalidOperationException("原生 KVM 解码模块已退出");
+                throw new InvalidOperationException("Native KVM decoder exited");
             var input = _process.StandardInput;
             var size = BitConverter.GetBytes(encoded.Length);
             await input.BaseStream.WriteAsync(size, cancellationToken);
@@ -61,7 +61,7 @@ public sealed class NativeKvmCodec : IDisposable
             var errorBytes = BinaryPrimitives.ReadInt32LittleEndian(header.AsSpan(12, 4));
             if (width < 0 || height < 0 || width > 4096 || height > 4096 ||
                 pixelBytes < 0 || pixelBytes != width * height * 4 || errorBytes < 0 || errorBytes > 1024 * 1024)
-                throw new InvalidDataException("原生 KVM 解码模块返回了无效帧头");
+                throw new InvalidDataException("Native KVM decoder returned an invalid frame header");
             var pixels = await ReadExactAsync(output, pixelBytes, cancellationToken);
             var error = System.Text.Encoding.UTF8.GetString(await ReadExactAsync(output, errorBytes, cancellationToken));
             if (error.Length > 0)

@@ -19,7 +19,7 @@ public sealed partial class LogsViewModel : PageViewModelBase
     public LogsViewModel(AppSession session)
     {
         Session = session;
-        StatusMessage = "选择日志类型后查询；HGX 仅读取指定 EventLog";
+        StatusMessage = "Select a log type and query; HGX reads only the specified EventLog";
     }
 
     public AppSession Session { get; }
@@ -27,8 +27,8 @@ public sealed partial class LogsViewModel : PageViewModelBase
     public ObservableCollection<LogRecord> Records { get; } = [];
     public ObservableCollection<string> ReadErrors { get; } = [];
     public IReadOnlyList<LogModeOption> ModeOptions { get; } =
-        [new("IPMI SEL 日志", "sel"), new("HGX 日志", "hgx"), new("全部日志服务", "all")];
-    public IReadOnlyList<string> SeverityOptions { get; } = ["全部级别", "严重", "致命", "警告", "信息", "正常", "未知"];
+        [new("IPMI SEL", "sel"), new("HGX Logs", "hgx"), new("All Log Services", "all")];
+    public IReadOnlyList<string> SeverityOptions { get; } = ["All", "Critical", "Fatal", "Warning", "Info", "OK", "Unknown"];
 
     [ObservableProperty] public partial int SelectedModeIndex { get; set; }
     [ObservableProperty] public partial LogService? SelectedService { get; set; }
@@ -41,7 +41,7 @@ public sealed partial class LogsViewModel : PageViewModelBase
     [ObservableProperty] public partial string Duration { get; set; } = "";
     [ObservableProperty] public partial double Limit { get; set; } = 200;
     [ObservableProperty] public partial string SearchText { get; set; } = "";
-    [ObservableProperty] public partial string SelectedSeverity { get; set; } = "全部级别";
+    [ObservableProperty] public partial string SelectedSeverity { get; set; } = "All";
     [ObservableProperty] public partial LogRecord? SelectedRecord { get; set; }
 
     public bool IsHgxMode => SelectedModeIndex == 1;
@@ -68,7 +68,7 @@ public sealed partial class LogsViewModel : PageViewModelBase
     {
         await RunOperationAsync(async cancellationToken =>
         {
-            var service = Session.CurrentService ?? throw new InvalidOperationException("请先在“连接”页面添加 BMC");
+            var service = Session.CurrentService ?? throw new InvalidOperationException("Connect to a BMC on the Connection page first");
             if (refresh)
                 service.Reset();
             var services = await service.LogServicesAsync(cancellationToken: cancellationToken);
@@ -79,19 +79,19 @@ public sealed partial class LogsViewModel : PageViewModelBase
             ReadErrors.Clear();
             foreach (var error in service.DiscoveryErrors.Distinct())
                 ReadErrors.Add(error);
-            StatusMessage = $"发现 {services.Count} 个日志服务，可选择类型后查询";
-        }, "正在发现日志服务…");
+            StatusMessage = $"Discovered {services.Count} log services. Select a type and query.";
+        }, "Discovering log services…");
     }
 
     public async Task QueryAsync()
     {
         await RunOperationAsync(async cancellationToken =>
         {
-            var service = Session.CurrentService ?? throw new InvalidOperationException("请先在“连接”页面添加 BMC");
+            var service = Session.CurrentService ?? throw new InvalidOperationException("Connect to a BMC on the Connection page first");
             var filter = BuildFilter();
             var mode = ModeOptions[Math.Clamp(SelectedModeIndex, 0, ModeOptions.Count - 1)].Value;
             _host = service.Client.Host;
-            var progress = new Progress<LogProgress>(value => ProgressMessage = $"正在读取 {value.ServiceName}，已匹配 {value.Count} 条");
+            var progress = new Progress<LogProgress>(value => ProgressMessage = $"Reading {value.ServiceName}; {value.Count} matches so far");
             _lastResult = await service.CollectLogsAsync(mode, filter, (int)Limit, IsHgxMode ? null : SelectedService?.Url, progress, cancellationToken);
             ApplyClientFilters();
             ReadErrors.Clear();
@@ -99,9 +99,9 @@ public sealed partial class LogsViewModel : PageViewModelBase
             foreach (var error in errors.Distinct())
                 ReadErrors.Add(error);
             StatusMessage = _lastResult.Errors.Count > 0 && _lastResult.Records.Count == 0
-                ? "日志读取失败，无法判断是否有日志"
-                : $"共 {_lastResult.Records.Count} 条匹配日志，当前显示 {Records.Count} 条";
-        }, "正在读取日志，日志较多时可以取消…");
+                ? "Logs could not be read. Cannot determine whether any logs exist."
+                : $"{_lastResult.Records.Count} matching logs; showing {Records.Count}";
+        }, "Reading logs. You can cancel a large query…");
     }
 
     [RelayCommand]
@@ -129,7 +129,7 @@ public sealed partial class LogsViewModel : PageViewModelBase
         EndTimeText = "";
         Duration = "";
         SearchText = "";
-        SelectedSeverity = "全部级别";
+        SelectedSeverity = "All";
         SelectedService = null;
     }
 
@@ -148,7 +148,7 @@ public sealed partial class LogsViewModel : PageViewModelBase
         var result = new LogQueryResult(Records.ToArray(), ReadErrors.ToArray());
         var title = ModeOptions[Math.Clamp(SelectedModeIndex, 0, ModeOptions.Count - 1)].Label;
         if (await ExportService.SaveTextAsync($"nvl72_{SafeFileHost(_host)}_logs", ExportFormatter.Logs(_host, title, result)))
-            StatusMessage = "日志已导出为 UTF-8 文本";
+            StatusMessage = "Logs exported as UTF-8 text";
     }
 
     [RelayCommand]
@@ -158,21 +158,21 @@ public sealed partial class LogsViewModel : PageViewModelBase
             return;
         var array = new JsonArray(Records.Select(record => RedfishJson.Clone(record.Data)).ToArray());
         if (await ExportService.SaveTextAsync($"nvl72_{SafeFileHost(_host)}_logs", array.ToJsonString(new() { WriteIndented = true }), true))
-            StatusMessage = "日志原始 JSON 已导出";
+            StatusMessage = "Raw log JSON exported";
     }
 
     private LogFilter BuildFilter()
     {
         if (Limit < 0 || Limit != Math.Floor(Limit))
-            throw new ArgumentException("日志数量上限必须是非负整数，0 表示全部");
+            throw new ArgumentException("The log limit must be a non-negative integer; 0 means all");
         var hasExact = ExactDate is not null || !string.IsNullOrWhiteSpace(ExactTimeText);
         var hasRange = StartDate is not null || EndDate is not null || !string.IsNullOrWhiteSpace(StartTimeText) ||
                        !string.IsNullOrWhiteSpace(EndTimeText) || !string.IsNullOrWhiteSpace(Duration);
         if (hasExact && hasRange)
-            throw new ArgumentException("日期/时刻不能与开始/结束/时长同时使用");
+            throw new ArgumentException("Exact date/time cannot be combined with start, end, or duration");
         if ((StartDate is null && !string.IsNullOrWhiteSpace(StartTimeText)) ||
             (EndDate is null && !string.IsNullOrWhiteSpace(EndTimeText)))
-            throw new ArgumentException("开始/结束时间需要配合对应日期");
+            throw new ArgumentException("Start/end times require their corresponding dates");
         TimeOnly? clock = null;
         var includesSeconds = true;
         if (!string.IsNullOrWhiteSpace(ExactTimeText))
@@ -180,7 +180,7 @@ public sealed partial class LogsViewModel : PageViewModelBase
             var text = ExactTimeText.Trim();
             includesSeconds = text.Count(character => character == ':') == 2;
             if (!TimeOnly.TryParseExact(text, includesSeconds ? "HH:mm:ss" : "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
-                throw new ArgumentException("时刻格式应为 HH:mm 或 HH:mm:ss");
+                throw new ArgumentException("Time must use HH:mm or HH:mm:ss");
             clock = parsed;
         }
         if (hasExact)
@@ -212,10 +212,10 @@ public sealed partial class LogsViewModel : PageViewModelBase
         if (!string.IsNullOrWhiteSpace(Duration))
         {
             if (start is not null && end is not null)
-                throw new ArgumentException("时长只需配合开始或结束其中一个");
+                throw new ArgumentException("Specify duration with either start or end, not both");
             var match = Regex.Match(Duration.Trim(), @"^(\d+(?:\.\d+)?)([smhdw])$", RegexOptions.IgnoreCase);
             if (!match.Success || !double.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var amount) || amount <= 0)
-                throw new ArgumentException("时长格式应为 30s、10m、2h、7d 或 1w，且必须大于 0");
+                throw new ArgumentException("Duration must be 30s, 10m, 2h, 7d, or 1w and greater than zero");
             var unit = match.Groups[2].Value.ToLowerInvariant();
             var seconds = amount * (unit == "s" ? 1 : unit == "m" ? 60 : unit == "h" ? 3600 : unit == "d" ? 86400 : 604800);
             var duration = TimeSpan.FromSeconds(seconds);
@@ -231,7 +231,7 @@ public sealed partial class LogsViewModel : PageViewModelBase
             endExclusive = false;
         }
         if (start is not null && end is not null && start > end)
-            throw new ArgumentException("开始时间不能晚于结束时间");
+            throw new ArgumentException("Start time cannot be later than end time");
         return new LogFilter { Start = start, End = end, EndExclusive = endExclusive };
     }
 
@@ -241,7 +241,7 @@ public sealed partial class LogsViewModel : PageViewModelBase
             return null;
         if (TimeSpan.TryParseExact(text.Trim(), ["hh\\:mm", "hh\\:mm\\:ss"], CultureInfo.InvariantCulture, out var time))
             return time;
-        throw new ArgumentException("开始/结束时间格式应为 HH:mm 或 HH:mm:ss");
+        throw new ArgumentException("Start/end times must use HH:mm or HH:mm:ss");
     }
 
     private static DateTimeOffset Combine(DateTimeOffset date, TimeSpan time) => new(date.Date.Add(time), date.Offset);
@@ -250,7 +250,7 @@ public sealed partial class LogsViewModel : PageViewModelBase
     {
         Records.Clear();
         IEnumerable<LogRecord> filtered = _lastResult.Records;
-        if (SelectedSeverity != "全部级别")
+        if (SelectedSeverity != "All")
             filtered = filtered.Where(record => string.Equals(record.Severity, SelectedSeverity, StringComparison.OrdinalIgnoreCase));
         if (!string.IsNullOrWhiteSpace(SearchText))
         {
@@ -261,6 +261,6 @@ public sealed partial class LogsViewModel : PageViewModelBase
         foreach (var record in filtered)
             Records.Add(record);
         SelectedRecord = Records.FirstOrDefault();
-        StatusMessage = _lastResult.Records.Count == 0 ? "没有匹配的日志条目" : $"共 {_lastResult.Records.Count} 条匹配日志，当前显示 {Records.Count} 条";
+        StatusMessage = _lastResult.Records.Count == 0 ? "No matching log entries" : $"{_lastResult.Records.Count} matching logs; showing {Records.Count}";
     }
 }

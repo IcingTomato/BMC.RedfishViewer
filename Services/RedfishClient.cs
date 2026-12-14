@@ -66,7 +66,7 @@ public sealed class RedfishClient : IDisposable
         if (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || path.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
         {
             if (!Uri.TryCreate(path, UriKind.Absolute, out uri!))
-                throw new RedfishError("Redfish URL 无效", path);
+                throw new RedfishError("Invalid Redfish URL", path);
         }
         else if (path.StartsWith('/'))
         {
@@ -102,7 +102,7 @@ public sealed class RedfishClient : IDisposable
                         var body = await ReadErrorBodyAsync(response, timeoutSource.Token);
                         var message = RedfishJson.ErrorMessage(body);
                         if (string.IsNullOrEmpty(message))
-                            message = response.ReasonPhrase ?? "请求失败";
+                            message = response.ReasonPhrase ?? "Request failed";
                         var error = new RedfishError(message, finalUri.AbsoluteUri, response.StatusCode);
                         if (TransientStatuses.Contains(response.StatusCode) && attempt < retryCount)
                         {
@@ -135,14 +135,14 @@ public sealed class RedfishClient : IDisposable
                 await Task.Delay(TimeSpan.FromSeconds(Math.Min(2.0, 0.5 * (attempt + 1))), cancellationToken);
             }
         }
-        var messageText = lastError is OperationCanceledException ? "请求超时" : lastError?.Message ?? "请求失败";
+        var messageText = lastError is OperationCanceledException ? "Request timed out" : lastError?.Message ?? "Request failed";
         throw new RedfishError(messageText, uri.AbsoluteUri, inner: lastError);
     }
 
     public async Task<JsonNode> GetJsonAsync(string path, bool refresh = false, CancellationToken cancellationToken = default, int? retries = null)
     {
         var resource = await GetAsync(path, refresh, cancellationToken, retries);
-        return resource.Data ?? throw new RedfishError($"响应不是有效 JSON（{resource.ContentType}）", resource.Url, resource.Status);
+        return resource.Data ?? throw new RedfishError($"Response is not valid JSON ({resource.ContentType})", resource.Url, resource.Status);
     }
 
     public async Task ResetSystemAsync(string target, string resetType, CancellationToken cancellationToken = default)
@@ -150,11 +150,11 @@ public sealed class RedfishClient : IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         var allowedTypes = new[] { "On", "GracefulShutdown", "ForceOff", "ForceRestart", "PowerCycle" };
         if (!allowedTypes.Contains(resetType, StringComparer.Ordinal))
-            throw new ArgumentException($"不支持的 ResetType: {resetType}", nameof(resetType));
+            throw new ArgumentException($"Unsupported ResetType: {resetType}", nameof(resetType));
         var uri = MakeUri(target);
         if (!uri.AbsolutePath.EndsWith("/Actions/ComputerSystem.Reset", StringComparison.OrdinalIgnoreCase))
-            throw new RedfishError("Reset target 不符合预期路径", uri.AbsoluteUri);
-        await SendResetAsync(uri, resetType, "电源操作", cancellationToken);
+            throw new RedfishError("Reset target has an unexpected path", uri.AbsoluteUri);
+        await SendResetAsync(uri, resetType, "power operation", cancellationToken);
     }
 
     public async Task ResetManagerAsync(string target, CancellationToken cancellationToken = default)
@@ -162,8 +162,8 @@ public sealed class RedfishClient : IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         var uri = MakeUri(target);
         if (!uri.AbsolutePath.Equals("/redfish/v1/Managers/Self/Actions/Manager.Reset", StringComparison.OrdinalIgnoreCase))
-            throw new RedfishError("Manager Reset target 必须使用 /redfish/v1/Managers/Self/Actions/Manager.Reset", uri.AbsoluteUri);
-        await SendResetAsync(uri, "ForceRestart", "BMC 重启", cancellationToken);
+            throw new RedfishError("Manager Reset target must be /redfish/v1/Managers/Self/Actions/Manager.Reset", uri.AbsoluteUri);
+        await SendResetAsync(uri, "ForceRestart", "BMC restart", cancellationToken);
     }
 
     private async Task SendResetAsync(Uri uri, string resetType, string operationName, CancellationToken cancellationToken)
@@ -180,7 +180,7 @@ public sealed class RedfishClient : IDisposable
             var body = await ReadErrorBodyAsync(response, timeoutSource.Token);
             var message = RedfishJson.ErrorMessage(body);
             if (string.IsNullOrEmpty(message))
-                message = response.ReasonPhrase ?? $"{operationName}失败";
+                message = response.ReasonPhrase ?? $"{operationName} failed";
             throw new RedfishError(message, uri.AbsoluteUri, response.StatusCode);
         }
         var responseBody = await ReadErrorBodyAsync(response, timeoutSource.Token);
@@ -208,7 +208,7 @@ public sealed class RedfishClient : IDisposable
                     message = $"{message} {resolution}";
             }
             if (string.IsNullOrWhiteSpace(message))
-                message = $"{operationName}未执行（TaskState: {state}）";
+                message = $"{operationName} was not executed (TaskState: {state})";
             throw new RedfishError(message, uri.AbsoluteUri, response.StatusCode);
         }
         catch (JsonException)
@@ -220,14 +220,14 @@ public sealed class RedfishClient : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (resource.Data is not JsonObject resourceObject || RedfishJson.GetProperty(resourceObject, "Actions") is not JsonObject actions)
-            throw new RedfishError("当前资源没有 LogService.ClearLog Action", resource.Url);
+            throw new RedfishError("The current resource has no LogService.ClearLog action", resource.Url);
         var action = actions.FirstOrDefault(pair => pair.Key.EndsWith("LogService.ClearLog", StringComparison.OrdinalIgnoreCase));
         var target = RedfishJson.GetString(action.Value, "target");
         if (string.IsNullOrWhiteSpace(target))
-            throw new RedfishError("当前资源没有 LogService.ClearLog Action", resource.Url);
+            throw new RedfishError("The current resource has no LogService.ClearLog action", resource.Url);
         var uri = MakeUri(target);
         if (!uri.AbsolutePath.EndsWith("/Actions/LogService.ClearLog", StringComparison.OrdinalIgnoreCase))
-            throw new RedfishError("ClearLog target 不符合预期路径", uri.AbsoluteUri);
+            throw new RedfishError("ClearLog target has an unexpected path", uri.AbsoluteUri);
 
         using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeoutSource.CancelAfter(TimeSpan.FromSeconds(Settings.TimeoutSeconds));
@@ -241,7 +241,7 @@ public sealed class RedfishClient : IDisposable
             var body = await ReadErrorBodyAsync(response, timeoutSource.Token);
             var message = RedfishJson.ErrorMessage(body);
             if (string.IsNullOrEmpty(message))
-                message = response.ReasonPhrase ?? "清除日志失败";
+                message = response.ReasonPhrase ?? "Failed to clear log";
             throw new RedfishError(message, uri.AbsoluteUri, response.StatusCode);
         }
     }
@@ -264,7 +264,7 @@ public sealed class RedfishClient : IDisposable
             cancellationToken.ThrowIfCancellationRequested();
             var resource = await GetAsync(pagePath, cancellationToken: cancellationToken, retries: retries);
             if (resource.Data is not JsonObject collection)
-                throw new RedfishError("集合响应不是 JSON 对象", resource.Url, resource.Status);
+                throw new RedfishError("Collection response is not a JSON object", resource.Url, resource.Status);
             var members = RedfishJson.GetProperty(collection, "Members") as JsonArray ?? [];
             foreach (var member in members)
             {
@@ -314,12 +314,12 @@ public sealed class RedfishClient : IDisposable
             if (!IsSameOrigin(target))
             {
                 response.Dispose();
-                throw new RedfishError("拒绝跳转到其他主机", target.AbsoluteUri);
+                throw new RedfishError("Redirect to another host was blocked", target.AbsoluteUri);
             }
             response.Dispose();
             current = target;
         }
-        throw new RedfishError("重定向次数过多", uri.AbsoluteUri);
+        throw new RedfishError("Too many redirects", uri.AbsoluteUri);
     }
 
     private async Task<RedfishResource> ReadResponseAsync(HttpResponseMessage response, Uri finalUri, CancellationToken cancellationToken)
@@ -335,7 +335,7 @@ public sealed class RedfishClient : IDisposable
         if (!readable)
             return new RedfishResource { Url = finalUri.AbsoluteUri, Status = response.StatusCode, Headers = headers, ContentType = contentType };
         if (response.Content.Headers.ContentLength > MaxBodyBytes)
-            throw new RedfishError($"响应超过 {MaxBodyBytes} 字节，未读取正文", finalUri.AbsoluteUri, response.StatusCode);
+            throw new RedfishError($"Response exceeds {MaxBodyBytes} bytes; body was not read", finalUri.AbsoluteUri, response.StatusCode);
         await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
         var body = await ReadLimitedAsync(stream, MaxBodyBytes, false, cancellationToken);
         var encoding = Encoding.UTF8;
@@ -385,7 +385,7 @@ public sealed class RedfishClient : IDisposable
             if (memory.Length + read > maximum)
             {
                 if (!truncate)
-                    throw new IOException($"响应超过 {maximum} 字节");
+                    throw new IOException($"Response exceeds {maximum} bytes");
                 var remaining = (int)(maximum - memory.Length);
                 await memory.WriteAsync(buffer.AsMemory(0, remaining), cancellationToken);
                 break;
@@ -420,7 +420,7 @@ public sealed class RedfishClient : IDisposable
     private void EnsureSameOrigin(Uri uri)
     {
         if (!IsSameOrigin(uri))
-            throw new RedfishError("拒绝访问非本 BMC 地址", uri.AbsoluteUri);
+            throw new RedfishError("Access to an address outside this BMC was blocked", uri.AbsoluteUri);
     }
 
     private static TimeSpan RetryDelay(HttpResponseHeaders headers, int attempt)

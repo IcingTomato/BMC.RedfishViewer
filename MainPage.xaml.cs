@@ -52,7 +52,7 @@ public sealed partial class MainPage : Page
         links.Children.Add(new TextBlock { Text = "Github@IcingTomato" });
         links.Children.Add(new HyperlinkButton
         {
-            Content = "GitHub 主页",
+            Content = "GitHub Profile",
             NavigateUri = new Uri("https://github.com/IcingTomato")
         });
         links.Children.Add(new HyperlinkButton
@@ -62,9 +62,9 @@ public sealed partial class MainPage : Page
         });
         await new ContentDialog
         {
-            Title = "制作人员",
+            Title = "Credits",
             Content = links,
-            CloseButtonText = "关闭",
+            CloseButtonText = "Close",
             XamlRoot = XamlRoot
         }.ShowAsync();
     }

@@ -37,12 +37,12 @@ public abstract partial class PageViewModelBase : ObservableObject
         }
         catch (OperationCanceledException)
         {
-            StatusMessage = "操作已取消";
+            StatusMessage = "Operation canceled";
         }
         catch (Exception error)
         {
             ErrorMessage = error is Models.RedfishError redfishError ? redfishError.ToString() : error.Message;
-            StatusMessage = "操作失败";
+            StatusMessage = "Operation failed";
         }
         finally
         {

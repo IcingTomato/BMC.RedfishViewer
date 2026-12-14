@@ -17,7 +17,7 @@ public sealed partial class HostSession : ObservableObject
     public string UserName { get; init; } = "";
     public RedfishClient? Client { get; set; }
     public RedfishService? Service { get; set; }
-    public string StatusText => IsOnline ? "已连接" : Error;
+    public string StatusText => IsOnline ? "Connected" : Error;
 }
 
 public sealed partial class AppSession : ObservableObject
@@ -40,7 +40,7 @@ public sealed partial class AppSession : ObservableObject
     }
 
     public bool IsConnected => SelectedHost?.IsOnline == true;
-    public string CurrentHostName => SelectedHost?.Host ?? "未连接";
+    public string CurrentHostName => SelectedHost?.Host ?? "Not connected";
     public RedfishService? CurrentService => SelectedHost?.Service;
 
     public event EventHandler? SelectedHostChanged;
@@ -60,7 +60,7 @@ public sealed partial class AppSession : ObservableObject
             ? credentials.Keys.ToArray()
             : HostParser.Parse(hostInput).ToArray();
         if (credentials is null && string.IsNullOrEmpty(settings.Password))
-            throw new ArgumentException("请输入 BMC 密码，或选择凭据文件");
+            throw new ArgumentException("Enter the BMC password or choose a credential file");
 
         Disconnect();
         var created = new ConcurrentBag<HostSession>();
@@ -86,8 +86,8 @@ public sealed partial class AppSession : ObservableObject
                 else if (credentials is not null && string.IsNullOrEmpty(settings.Password))
                 {
                     var message = credential is null
-                        ? "凭据文件中未找到该 IP，且未提供全局密码"
-                        : $"凭据文件第 {credential.LineNumber} 行的用户名或密码为空";
+                        ? "The IP was not found in the credential file, and no global password was provided"
+                        : $"Username or password is empty on line {credential.LineNumber} of the credential file";
                     var unavailable = new HostSession { Host = host, UserName = settings.UserName, Error = message };
                     created.Add(unavailable);
                     return unavailable;

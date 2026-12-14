@@ -22,19 +22,19 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="原生 KVM" Style="{StaticResource PageTitleTextBlockStyle}" />
-                <TextBlock Text="不加载 BMC 网页；直接通过 IVTP 接收画面，并发送 USB HID 键盘鼠标输入。" Style="{StaticResource SecondaryTextBlockStyle}" Margin="0,6,0,0" />
+                <TextBlock Text="Native KVM" Style="{StaticResource PageTitleTextBlockStyle}" />
+                <TextBlock Text="No BMC web page is loaded. Video is received directly over IVTP, and USB HID keyboard and mouse input is supported." Style="{StaticResource SecondaryTextBlockStyle}" Margin="0,6,0,0" />
             </StackPanel>
-            <Button Grid.Column="1" Content="重新连接" Click="ReconnectButton_Click" />
+            <Button Grid.Column="1" Content="Reconnect" Click="ReconnectButton_Click" />
         </Grid>
         <Border Grid.Row="1" Padding="24,0" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
-            <TextBlock x:Name="StatusText" Text="正在初始化原生 KVM…" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,0,0,10" />
+            <TextBlock x:Name="StatusText" Text="Initializing native KVM…" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,0,0,10" />
         </Border>
         <Grid Grid.Row="2" Background="Black">
             <Button
                 x:Name="ConsoleArea"
                 AutomationProperties.AutomationId="ConsoleArea"
-                AutomationProperties.Name="远程 KVM 画面"
+                AutomationProperties.Name="Native KVM display"
                 HorizontalContentAlignment="Stretch"
                 VerticalContentAlignment="Stretch"
                 Background="Black"
@@ -52,7 +52,7 @@
                 PointerWheelChanged="ConsoleArea_PointerWheelChanged">
                 <Image x:Name="VideoImage" Stretch="Uniform" />
             </Button>
-            <TextBlock x:Name="PlaceholderText" Text="等待原生视频帧…" Foreground="#FFAAAAAA" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+            <TextBlock x:Name="PlaceholderText" Text="Waiting for native video frames…" Foreground="#FFAAAAAA" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
         </Grid>
     </Grid>
 </Page>

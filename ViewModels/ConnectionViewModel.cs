@@ -52,17 +52,17 @@ public sealed partial class ConnectionViewModel : PageViewModelBase
             var settings = ValidateAndBuildSettings();
             var progress = new Progress<ConnectionProgress>(value =>
             {
-                ProgressText = $"{value.Completed}/{value.Total}：{value.Host}";
+                ProgressText = $"{value.Completed}/{value.Total}: {value.Host}";
             });
             await Session.ConnectAsync(settings, HostInput, CredentialFilePath, progress, cancellationToken);
             try { _settingsService.Save(settings); }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
             var online = Session.Hosts.Count(host => host.IsOnline);
-            StatusMessage = $"连接完成：{online} 台可用，{Session.Hosts.Count - online} 台失败";
+            StatusMessage = $"Connection complete: {online} online, {Session.Hosts.Count - online} failed";
             ProgressText = "";
             if (online == 0)
-                ErrorMessage = "没有可连接的 BMC，请检查主机列表中的逐机错误";
-        }, "正在准备连接…");
+                ErrorMessage = "No BMC could be connected. Check the error for each host.";
+        }, "Preparing connection…");
     }
 
     [RelayCommand]
@@ -70,7 +70,7 @@ public sealed partial class ConnectionViewModel : PageViewModelBase
     {
         Cancel();
         Session.Disconnect();
-        StatusMessage = "已断开全部主机";
+        StatusMessage = "Disconnected all hosts";
         ErrorMessage = "";
     }
 
@@ -96,11 +96,11 @@ public sealed partial class ConnectionViewModel : PageViewModelBase
     private ConnectionSettings ValidateAndBuildSettings()
     {
         if (Port is < 1 or > 65535 || Port != Math.Floor(Port))
-            throw new ArgumentException("端口必须在 1-65535 之间");
+            throw new ArgumentException("Port must be between 1 and 65535");
         if (TimeoutSeconds <= 0)
-            throw new ArgumentException("请求超时必须大于 0 秒");
+            throw new ArgumentException("Timeout must be greater than 0 seconds");
         if (Retries < 0 || Workers < 1 || Workers > 64)
-            throw new ArgumentException("重试次数不能小于 0，并发数必须在 1-64 之间");
+            throw new ArgumentException("Retries cannot be negative; concurrent hosts must be between 1 and 64");
         return new ConnectionSettings
         {
             Scheme = Scheme,

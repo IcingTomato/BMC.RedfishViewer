@@ -55,12 +55,12 @@ internal static class StatusBrushes
     public static Brush Get(object? value, bool background)
     {
         var text = value?.ToString() ?? "";
-        var family = text.Contains("严重", StringComparison.OrdinalIgnoreCase) || text.Contains("致命", StringComparison.OrdinalIgnoreCase) ||
+        var family = text.Contains("Critical", StringComparison.OrdinalIgnoreCase) || text.Contains("Fatal", StringComparison.OrdinalIgnoreCase) ||
                      text.Contains("critical", StringComparison.OrdinalIgnoreCase) || text.Contains("fatal", StringComparison.OrdinalIgnoreCase)
             ? "Error"
-            : text.Contains("警告", StringComparison.OrdinalIgnoreCase) || text.Contains("warning", StringComparison.OrdinalIgnoreCase)
+            : text.Contains("Warning", StringComparison.OrdinalIgnoreCase) || text.Contains("warning", StringComparison.OrdinalIgnoreCase)
                 ? "Warning"
-                : text.Contains("正常", StringComparison.OrdinalIgnoreCase) || text.Contains("enabled", StringComparison.OrdinalIgnoreCase) ||
+                : text.Contains("OK", StringComparison.OrdinalIgnoreCase) || text.Contains("enabled", StringComparison.OrdinalIgnoreCase) ||
                   text.Contains("ok", StringComparison.OrdinalIgnoreCase) || text.Contains("good", StringComparison.OrdinalIgnoreCase)
                     ? "Success"
                     : "Info";

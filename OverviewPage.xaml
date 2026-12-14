@@ -21,8 +21,8 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="整机摘要" Style="{StaticResource PageTitleTextBlockStyle}" />
-                <TextBlock Text="Service Root、计算系统、机箱与管理控制器的关键状态。" Style="{StaticResource SecondaryTextBlockStyle}" Margin="0,6,0,0" />
+                <TextBlock Text="Overview" Style="{StaticResource PageTitleTextBlockStyle}" />
+                <TextBlock Text="Key status from the Service Root, computer systems, chassis, and management controllers." Style="{StaticResource SecondaryTextBlockStyle}" Margin="0,6,0,0" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
                 <ItemsControl ItemsSource="{x:Bind ViewModel.PowerActions}" Visibility="{x:Bind ViewModel.HasPowerControl, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
@@ -42,16 +42,16 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <Button x:Name="RestartBmcButton" Click="RestartBmcButton_Click" Visibility="{x:Bind ViewModel.HasBmcReset, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" Padding="6,4" Margin="0,0,4,0" ToolTipService.ToolTip="重启 BMC 管理控制器，不重启服务器操作系统">
+                <Button x:Name="RestartBmcButton" Click="RestartBmcButton_Click" Visibility="{x:Bind ViewModel.HasBmcReset, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" Padding="6,4" Margin="0,0,4,0" ToolTipService.ToolTip="Restart the BMC management controller without restarting the host OS">
                     <StackPanel Orientation="Horizontal" Spacing="4">
                         <controls:MaterialIcon Kind="ForceRestart" Width="12" Height="12" />
-                        <TextBlock Text="重启 BMC" VerticalAlignment="Center" />
+                        <TextBlock Text="Restart BMC" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Button Content="刷新" Command="{x:Bind ViewModel.RefreshCommand}" />
-                <Button Content="取消" Command="{x:Bind ViewModel.CancelCommand}" IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
-                <Button Content="导出文本" Command="{x:Bind ViewModel.ExportTextCommand}" />
-                <Button Content="导出 JSON" Command="{x:Bind ViewModel.ExportJsonCommand}" />
+                <Button Content="Refresh" Command="{x:Bind ViewModel.RefreshCommand}" />
+                <Button Content="Cancel" Command="{x:Bind ViewModel.CancelCommand}" IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+                <Button Content="Export Text" Command="{x:Bind ViewModel.ExportTextCommand}" />
+                <Button Content="Export JSON" Command="{x:Bind ViewModel.ExportJsonCommand}" />
             </StackPanel>
         </Grid>
         <StackPanel Grid.Row="1" Margin="0,14,0,12">
@@ -60,7 +60,7 @@
         </StackPanel>
         <StackPanel Grid.Row="2">
             <InfoBar Severity="Error" IsOpen="True" IsClosable="False" Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" Visibility="{x:Bind ViewModel.ErrorMessage, Mode=OneWay, Converter={StaticResource StringToVisibility}}" Margin="0,0,0,12" />
-            <InfoBar Severity="Warning" IsOpen="True" IsClosable="False" Title="部分资源读取失败" Visibility="{x:Bind ViewModel.ReadErrors.Count, Mode=OneWay, Converter={StaticResource CountToVisibility}}" Margin="0,0,0,12">
+            <InfoBar Severity="Warning" IsOpen="True" IsClosable="False" Title="Some resources could not be read" Visibility="{x:Bind ViewModel.ReadErrors.Count, Mode=OneWay, Converter={StaticResource CountToVisibility}}" Margin="0,0,0,12">
                 <ItemsControl ItemsSource="{x:Bind ViewModel.ReadErrors, Mode=OneWay}" />
             </InfoBar>
         </StackPanel>
@@ -75,7 +75,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock Text="Redfish Service Root" Style="{StaticResource SectionTitleTextBlockStyle}" />
-                                <TextBlock Text="协议入口与服务能力" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,4,0,0" />
+                                <TextBlock Text="Protocol entry point and service capabilities" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,4,0,0" />
                             </StackPanel>
                             <Border Grid.Column="1" Style="{StaticResource BadgeBorderStyle}" VerticalAlignment="Top">
                                 <TextBlock Text="GET /redfish/v1/" FontSize="12" />
@@ -140,7 +140,7 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <Button Content="打开完整资源" Click="OpenCardResource_Click" HorizontalAlignment="Left" />
+                                    <Button Content="Open Full Resource" Click="OpenCardResource_Click" HorizontalAlignment="Left" />
                                 </StackPanel>
                             </Border>
                         </DataTemplate>

@@ -25,25 +25,25 @@ public static class CredentialFileReader
             else
                 fields = SplitWhitespace(line);
             if (fields.Length > 3)
-                throw new ArgumentException($"凭据文件第 {lineNumber} 行超过 3 列");
+                throw new ArgumentException($"Line {lineNumber} of the credential file has more than 3 columns");
             fields = fields.Select(field => field.Trim()).Concat(Enumerable.Repeat("", 3)).Take(3).ToArray();
             var host = fields[0];
             if (new[] { "ip", "host", "hostname", "address", "地址" }.Contains(host, StringComparer.OrdinalIgnoreCase))
                 continue;
             if (!IPAddress.TryParse(host, out var address))
-                throw new ArgumentException($"凭据文件第 {lineNumber} 行 IP 无效: {host}");
+                throw new ArgumentException($"Invalid IP on line {lineNumber} of the credential file: {host}");
             var key = address.ToString();
             var record = new CredentialRecord(key, fields[1], fields[2], lineNumber);
             if (records.TryGetValue(key, out var previous))
             {
                 if (previous.UserName != record.UserName || previous.Password != record.Password)
-                    throw new ArgumentException($"凭据文件第 {lineNumber} 行与第 {previous.LineNumber} 行的 {key} 凭据冲突");
+                    throw new ArgumentException($"Conflicting credentials for {key} on lines {lineNumber} and {previous.LineNumber} of the credential file");
                 continue;
             }
             records.Add(key, record);
         }
         if (records.Count == 0)
-            throw new ArgumentException("凭据文件中没有有效记录");
+            throw new ArgumentException("The credential file contains no valid records");
         return records;
     }
 
@@ -95,7 +95,7 @@ public static class CredentialFileReader
             }
         }
         if (quoted)
-            throw new ArgumentException("凭据文件包含未闭合的 CSV 引号");
+            throw new ArgumentException("The credential file contains an unclosed CSV quote");
         fields.Add(value.ToString());
         return [.. fields];
     }

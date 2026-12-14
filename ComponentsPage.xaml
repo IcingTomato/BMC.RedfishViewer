@@ -21,12 +21,12 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="部件信息" Style="{StaticResource PageTitleTextBlockStyle}" />
-                <TextBlock Text="按类别读取部件，保留 OEM 字段并兼容新旧 Redfish 资源路径。" Style="{StaticResource SecondaryTextBlockStyle}" Margin="0,6,0,0" />
+                <TextBlock Text="Components" Style="{StaticResource PageTitleTextBlockStyle}" />
+                <TextBlock Text="Read components by category while preserving OEM fields and supporting legacy and current Redfish paths." Style="{StaticResource SecondaryTextBlockStyle}" Margin="0,6,0,0" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                <Button Content="导出文本" Command="{x:Bind ViewModel.ExportTextCommand}" />
-                <Button Content="导出 JSON" Command="{x:Bind ViewModel.ExportJsonCommand}" />
+                <Button Content="Export Text" Command="{x:Bind ViewModel.ExportTextCommand}" />
+                <Button Content="Export JSON" Command="{x:Bind ViewModel.ExportJsonCommand}" />
             </StackPanel>
         </Grid>
         <Grid Grid.Row="1" Margin="0,16,0,12" ColumnSpacing="12">
@@ -35,18 +35,18 @@
                 <ColumnDefinition Width="180" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBox Header="结果内搜索" PlaceholderText="名称、型号、序列号或 URL" Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-            <NumberBox Grid.Column="1" Header="数量上限（0 全部）" Minimum="0" Maximum="100000" Value="{x:Bind ViewModel.Limit, Mode=TwoWay}" SpinButtonPlacementMode="Inline" />
+            <TextBox Header="Search results" PlaceholderText="Name, model, serial number, or URL" Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <NumberBox Grid.Column="1" Header="Limit (0 for all)" Minimum="0" Maximum="100000" Value="{x:Bind ViewModel.Limit, Mode=TwoWay}" SpinButtonPlacementMode="Inline" />
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
-                <Button Content="刷新" Command="{x:Bind ViewModel.RefreshCommand}" />
-                <Button Content="取消" Command="{x:Bind ViewModel.CancelCommand}" IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+                <Button Content="Refresh" Command="{x:Bind ViewModel.RefreshCommand}" />
+                <Button Content="Cancel" Command="{x:Bind ViewModel.CancelCommand}" IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
             </StackPanel>
         </Grid>
         <StackPanel Grid.Row="2">
             <ProgressBar IsIndeterminate="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
             <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,5,0,8" />
             <InfoBar Severity="Error" IsOpen="True" IsClosable="False" Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" Visibility="{x:Bind ViewModel.ErrorMessage, Mode=OneWay, Converter={StaticResource StringToVisibility}}" Margin="0,0,0,8" />
-            <InfoBar Severity="Warning" IsOpen="True" IsClosable="False" Title="部分部件读取失败" Visibility="{x:Bind ViewModel.ReadErrors.Count, Mode=OneWay, Converter={StaticResource CountToVisibility}}">
+            <InfoBar Severity="Warning" IsOpen="True" IsClosable="False" Title="Some components could not be read" Visibility="{x:Bind ViewModel.ReadErrors.Count, Mode=OneWay, Converter={StaticResource CountToVisibility}}">
                 <ItemsControl ItemsSource="{x:Bind ViewModel.ReadErrors, Mode=OneWay}" />
             </InfoBar>
         </StackPanel>
@@ -62,7 +62,7 @@
                     ItemsSource="{x:Bind ViewModel.Categories}"
                     SelectedItem="{x:Bind ViewModel.SelectedCategory, Mode=TwoWay}"
                     SelectionChanged="CategoryList_SelectionChanged"
-                    AutomationProperties.Name="部件类别">
+                    AutomationProperties.Name="Component categories">
                     <ListView.ItemTemplate>
                         <DataTemplate>
                             <Grid ColumnSpacing="12" Margin="4">
@@ -79,7 +79,7 @@
             </Border>
 
             <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}" Padding="8">
-                <ListView ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedItem, Mode=TwoWay}" AutomationProperties.Name="部件列表">
+                <ListView ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedItem, Mode=TwoWay}" AutomationProperties.Name="Component list">
                     <ListView.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Margin="6" Spacing="5">
@@ -99,9 +99,9 @@
                             <TextBlock Text="{Binding Name}" Style="{StaticResource SectionTitleTextBlockStyle}" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding Url}" Style="{StaticResource CaptionWrapTextBlockStyle}" />
                         </StackPanel>
-                        <Button Content="打开完整资源" Click="OpenComponentResource_Click" HorizontalAlignment="Left" />
+                        <Button Content="Open Full Resource" Click="OpenComponentResource_Click" HorizontalAlignment="Left" />
                         <StackPanel Spacing="12" Visibility="{Binding Metrics, Converter={StaticResource NullToVisibility}}">
-                            <TextBlock Text="GPU 显存指标（MemoryMetrics）" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="GPU memory metrics (MemoryMetrics)" Style="{StaticResource BodyStrongTextBlockStyle}" />
                             <ItemsControl ItemsSource="{Binding MetricsProperties}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -116,10 +116,10 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock Text="MemoryMetrics 原始 JSON" Style="{StaticResource CaptionWrapTextBlockStyle}" />
+                            <TextBlock Text="MemoryMetrics raw JSON" Style="{StaticResource CaptionWrapTextBlockStyle}" />
                             <TextBox Text="{Binding MetricsJson}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" MaxHeight="260" FontFamily="Cascadia Mono, Consolas" FontSize="12" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
                         </StackPanel>
-                        <TextBlock Text="全部属性" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock Text="All Properties" Style="{StaticResource BodyStrongTextBlockStyle}" />
                         <ItemsControl ItemsSource="{Binding AllProperties}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -134,7 +134,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Text="原始 JSON" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock Text="Raw JSON" Style="{StaticResource BodyStrongTextBlockStyle}" />
                         <TextBox Text="{Binding RawJson}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" MaxHeight="360" FontFamily="Cascadia Mono, Consolas" FontSize="12" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
                     </StackPanel>
                 </ScrollViewer>

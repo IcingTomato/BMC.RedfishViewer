@@ -36,7 +36,7 @@ public sealed partial class KvmPage : Page
         var client = App.Session.SelectedHost?.Client;
         if (client is null)
         {
-            StatusText.Text = "请先在“连接与主机”页面连接 BMC";
+            StatusText.Text = "Connect to a BMC on the Connection & Hosts page first";
             return;
         }
         try
@@ -50,7 +50,7 @@ public sealed partial class KvmPage : Page
         }
         catch (Exception error)
         {
-            StatusText.Text = $"原生 KVM 初始化失败：{error.Message}";
+            StatusText.Text = $"Native KVM initialization failed: {error.Message}";
         }
     }
 
@@ -75,7 +75,7 @@ public sealed partial class KvmPage : Page
                 VideoImage.Source = _bitmap;
                 _frameWidth = frame.Width;
                 _frameHeight = frame.Height;
-                StatusText.Text = $"原生 IVTP · {frame.Width} × {frame.Height} · 点击画面后使用键盘鼠标";
+                StatusText.Text = $"Native IVTP · {frame.Width} × {frame.Height} · Click the display to use keyboard and mouse";
             }
             using var stream = _bitmap.PixelBuffer.AsStream();
             stream.Write(frame.BgraPixels, 0, frame.BgraPixels.Length);
@@ -94,7 +94,7 @@ public sealed partial class KvmPage : Page
     private void ConsoleArea_GotFocus(object sender, RoutedEventArgs e)
     {
         if (_frameWidth > 0)
-            StatusText.Text = $"原生 IVTP · {_frameWidth} × {_frameHeight} · 键鼠输入已就绪";
+            StatusText.Text = $"Native IVTP · {_frameWidth} × {_frameHeight} · Keyboard and mouse ready";
     }
 
     private async void ConsoleArea_KeyDown(object sender, KeyRoutedEventArgs e)

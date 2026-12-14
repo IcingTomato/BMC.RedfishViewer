@@ -21,13 +21,13 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="完整资源浏览器" Style="{StaticResource PageTitleTextBlockStyle}" />
-                <TextBlock Text="从 Service Root 或同源路径逐层查看动态 JSON、集合成员和链接。" Style="{StaticResource SecondaryTextBlockStyle}" Margin="0,6,0,0" />
+                <TextBlock Text="Full Resource Browser" Style="{StaticResource PageTitleTextBlockStyle}" />
+                <TextBlock Text="Browse dynamic JSON, collection members, and links from the Service Root or any same-origin path." Style="{StaticResource SecondaryTextBlockStyle}" Margin="0,6,0,0" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                <Button Content="清除日志" Click="ClearLogButton_Click" Background="{StaticResource ErrorBackgroundBrush}" Foreground="{StaticResource ErrorForegroundBrush}" Visibility="{x:Bind ViewModel.HasClearLogAction, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
-                <Button Content="导出文本" Command="{x:Bind ViewModel.ExportTextCommand}" />
-                <Button Content="导出 JSON" Command="{x:Bind ViewModel.ExportJsonCommand}" />
+                <Button Content="Clear Log" Click="ClearLogButton_Click" Background="{StaticResource ErrorBackgroundBrush}" Foreground="{StaticResource ErrorForegroundBrush}" Visibility="{x:Bind ViewModel.HasClearLogAction, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+                <Button Content="Export Text" Command="{x:Bind ViewModel.ExportTextCommand}" />
+                <Button Content="Export JSON" Command="{x:Bind ViewModel.ExportJsonCommand}" />
             </StackPanel>
         </Grid>
         <Grid Grid.Row="1" Margin="0,16,0,12" ColumnSpacing="10">
@@ -37,12 +37,12 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Button Content="后退" Command="{x:Bind ViewModel.BackCommand}" VerticalAlignment="Bottom" />
-            <Button Content="刷新" Command="{x:Bind ViewModel.RefreshCommand}" VerticalAlignment="Bottom" />
-            <TextBox Grid.Column="2" Header="Redfish 路径或同源 URL" Text="{x:Bind ViewModel.CurrentPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="/redfish/v1/" />
+            <Button Content="Back" Command="{x:Bind ViewModel.BackCommand}" VerticalAlignment="Bottom" />
+            <Button Content="Refresh" Command="{x:Bind ViewModel.RefreshCommand}" VerticalAlignment="Bottom" />
+            <TextBox Grid.Column="2" Header="Redfish path or same-origin URL" Text="{x:Bind ViewModel.CurrentPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="/redfish/v1/" />
             <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
-                <Button Content="打开" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.OpenEnteredPathCommand}" />
-                <Button Content="取消" Command="{x:Bind ViewModel.CancelCommand}" IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+                <Button Content="Open" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.OpenEnteredPathCommand}" />
+                <Button Content="Cancel" Command="{x:Bind ViewModel.CancelCommand}" IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
             </StackPanel>
         </Grid>
         <StackPanel Grid.Row="2">
@@ -80,10 +80,10 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
                     <StackPanel Margin="8,4,8,12">
-                        <TextBlock Text="资源链接" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                        <TextBlock Text="选择链接进入下一层；仅 ClearLog 可在确认后执行，其他 Action 不执行。" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,3,0,0" />
+                        <TextBlock Text="Resource Links" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock Text="Select a link to browse deeper. Only ClearLog can be executed after confirmation; other actions are never executed." Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,3,0,0" />
                     </StackPanel>
-                    <ListView x:Name="ResourceList" Grid.Row="1" ItemsSource="{x:Bind ViewModel.Links, Mode=OneWay}" IsItemClickEnabled="True" ItemClick="ResourceList_ItemClick" AutomationProperties.Name="Redfish 资源链接">
+                    <ListView x:Name="ResourceList" Grid.Row="1" ItemsSource="{x:Bind ViewModel.Links, Mode=OneWay}" IsItemClickEnabled="True" ItemClick="ResourceList_ItemClick" AutomationProperties.Name="Redfish resource links">
                         <ListView.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Margin="4" Spacing="3">
@@ -99,7 +99,7 @@
             <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}" Padding="0">
                 <TabView TabWidthMode="SizeToContent" IsAddTabButtonVisible="False">
                     <TabView.TabItems>
-                        <TabViewItem Header="属性与链接" IsClosable="False">
+                        <TabViewItem Header="Properties &amp; Links" IsClosable="False">
                             <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18">
                                 <ItemsControl ItemsSource="{x:Bind ViewModel.Properties, Mode=OneWay}">
                                     <ItemsControl.ItemTemplate>
@@ -117,7 +117,7 @@
                                 </ItemsControl>
                             </ScrollViewer>
                         </TabViewItem>
-                        <TabViewItem Header="原始 JSON" IsClosable="False">
+                        <TabViewItem Header="Raw JSON" IsClosable="False">
                             <TextBox Text="{x:Bind ViewModel.RawJson, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" Margin="14" FontFamily="Cascadia Mono, Consolas" FontSize="12" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
                         </TabViewItem>
                     </TabView.TabItems>

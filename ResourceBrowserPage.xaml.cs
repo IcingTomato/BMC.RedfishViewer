@@ -34,7 +34,7 @@ public sealed partial class ResourceBrowserPage : Page
         var content = new StackPanel { Spacing = 12 };
         content.Children.Add(new TextBlock
         {
-            Text = "此操作不可撤销，将清除当前日志服务中的全部记录。建议先导出 JSON 备份。",
+            Text = "This action cannot be undone. All entries in the current log service will be permanently deleted. Export a JSON backup first.",
             TextWrapping = TextWrapping.Wrap
         });
         content.Children.Add(new TextBlock
@@ -45,10 +45,10 @@ public sealed partial class ResourceBrowserPage : Page
         });
         var confirmation = await new ContentDialog
         {
-            Title = "确认清除日志",
+            Title = "Confirm Log Clear",
             Content = content,
-            PrimaryButtonText = "确认清除",
-            CloseButtonText = "取消",
+            PrimaryButtonText = "Clear Log",
+            CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = XamlRoot
         }.ShowAsync();

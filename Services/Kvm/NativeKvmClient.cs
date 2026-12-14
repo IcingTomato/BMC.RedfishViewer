@@ -51,7 +51,7 @@ public sealed class NativeKvmClient : IAsyncDisposable
                 try
                 {
                     if (attempt > 1)
-                        StateChanged?.Invoke(this, $"正在重新连接（{attempt}/{maxAttempts}）…");
+                        StateChanged?.Invoke(this, $"Reconnecting ({attempt}/{maxAttempts})…");
                     using var handshakeTimeout = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
                     handshakeTimeout.CancelAfter(TimeSpan.FromSeconds(Math.Max(15, _client.Settings.TimeoutSeconds)));
                     await ConnectAsync(handshakeTimeout.Token);
@@ -64,7 +64,7 @@ public sealed class NativeKvmClient : IAsyncDisposable
                 catch (Exception error) when (IsTransient(error) && attempt < maxAttempts && !cancellationToken.IsCancellationRequested)
                 {
                     var delay = attempt == 1 ? 3 : 8;
-                    StateChanged?.Invoke(this, $"连接未完成，{delay} 秒后重试（{attempt + 1}/{maxAttempts}）…");
+                    StateChanged?.Invoke(this, $"Connection incomplete. Retrying in {delay} seconds ({attempt + 1}/{maxAttempts})…");
                     await DisconnectAsync();
                     await Task.Delay(TimeSpan.FromSeconds(delay), _lifetime.Token);
                 }
@@ -77,9 +77,9 @@ public sealed class NativeKvmClient : IAsyncDisposable
         {
             _failed = true;
             var message = error is OperationCanceledException
-                ? "连接或握手超时，请确认 BMC 已启动完成"
+                ? "Connection or handshake timed out. Make sure the BMC has finished booting."
                 : error.Message;
-            StateChanged?.Invoke(this, $"原生 KVM 连接失败：{message}");
+            StateChanged?.Invoke(this, $"Native KVM connection failed: {message}");
         }
         finally
         {
@@ -93,7 +93,7 @@ public sealed class NativeKvmClient : IAsyncDisposable
 
     private async Task ConnectAsync(CancellationToken cancellationToken)
     {
-        StateChanged?.Invoke(this, "正在创建 BMC 会话…");
+        StateChanged?.Invoke(this, "Creating BMC session…");
         if (_client.Settings.CaFilePath is { Length: > 0 })
             _customCa = X509CertificateLoader.LoadCertificateFromFile(_client.Settings.CaFilePath);
         var handler = new HttpClientHandler
@@ -122,15 +122,15 @@ public sealed class NativeKvmClient : IAsyncDisposable
             var login = await ReadJsonAsync(response, cancellationToken);
             _csrf = login?["CSRFToken"]?.GetValue<string>();
             if (!response.IsSuccessStatusCode || string.IsNullOrWhiteSpace(_csrf))
-                throw new InvalidDataException($"网页登录失败（HTTP {(int)response.StatusCode}）");
+                throw new InvalidDataException($"Web login failed (HTTP {(int)response.StatusCode})");
         }
         _http.DefaultRequestHeaders.Add("X-CSRFTOKEN", _csrf);
-        StateChanged?.Invoke(this, "正在获取 KVM 视频会话令牌…");
+        StateChanged?.Invoke(this, "Requesting KVM video session token…");
         using var tokenResponse = await _http.GetAsync("/api/kvm/token", cancellationToken);
         var tokenData = await ReadJsonAsync(tokenResponse, cancellationToken);
         var token = tokenData?["token"]?.GetValue<string>();
         if (!tokenResponse.IsSuccessStatusCode || string.IsNullOrWhiteSpace(token))
-            throw new InvalidDataException($"KVM 令牌获取失败（HTTP {(int)tokenResponse.StatusCode}）");
+            throw new InvalidDataException($"Failed to get KVM token (HTTP {(int)tokenResponse.StatusCode})");
         var clientIp = tokenData?["client_ip"]?.GetValue<string>() ?? "";
         var serverIp = tokenData?["server_ip"]?.GetValue<string>() ?? _client.BaseUri.Host;
 
@@ -149,14 +149,14 @@ public sealed class NativeKvmClient : IAsyncDisposable
             Query = "",
             Fragment = ""
         }.Uri;
-        StateChanged?.Invoke(this, "正在连接原生 IVTP WebSocket…");
+        StateChanged?.Invoke(this, "Connecting to native IVTP WebSocket…");
         await _socket.ConnectAsync(socketUri, cancellationToken);
-        StateChanged?.Invoke(this, "WebSocket 已连接，等待 BMC 接受会话…");
+        StateChanged?.Invoke(this, "WebSocket connected. Waiting for the BMC to accept the session…");
 
         var accepted = await ReceivePacketAsync(cancellationToken);
         if (accepted.Type != 23)
-            throw new InvalidDataException($"预期 CONNECTION_ALLOWED，收到 {accepted.Type}");
-        StateChanged?.Invoke(this, "正在验证原生 KVM 会话…");
+            throw new InvalidDataException($"Expected CONNECTION_ALLOWED, received {accepted.Type}");
+        StateChanged?.Invoke(this, "Validating native KVM session…");
         var validation = BuildValidation(token, clientIp, serverIp);
         using (var handshake = new MemoryStream())
         {
@@ -172,13 +172,13 @@ public sealed class NativeKvmClient : IAsyncDisposable
             if (packet.Type == 19)
             {
                 if (packet.Payload.Length == 0 || packet.Payload[0] != 1)
-                    throw new InvalidDataException($"BMC 拒绝视频会话（{Convert.ToHexString(packet.Payload)}）");
+                    throw new InvalidDataException($"BMC rejected the video session ({Convert.ToHexString(packet.Payload)})");
                 _validated = true;
-                StateChanged?.Invoke(this, "原生 KVM 已连接，正在接收视频…");
+                StateChanged?.Invoke(this, "Native KVM connected. Receiving video…");
                 return;
             }
             if (packet.Type == 8)
-                throw new InvalidDataException($"BMC 关闭 KVM 会话，状态 {packet.Status}");
+                throw new InvalidDataException($"BMC closed the KVM session with status {packet.Status}");
         }
     }
 
@@ -197,11 +197,11 @@ public sealed class NativeKvmClient : IAsyncDisposable
                     if ((fragment & 0x7FFF) == 0)
                         frame.SetLength(0);
                     if (frame.Length + packet.Payload.Length - 2 > MaxFrameBytes)
-                        throw new InvalidDataException("视频帧超过允许大小");
+                        throw new InvalidDataException("Video frame exceeds the allowed size");
                     if (frame.Length == 0 && !_videoStarted)
                     {
                         _videoStarted = true;
-                        StateChanged?.Invoke(this, "收到原生视频分片，正在组帧与解码…");
+                        StateChanged?.Invoke(this, "Receiving native video fragments. Reassembling and decoding…");
                     }
                     frame.Write(packet.Payload, 2, packet.Payload.Length - 2);
                     var complete = (fragment & 0x8000) != 0;
@@ -209,10 +209,10 @@ public sealed class NativeKvmClient : IAsyncDisposable
                     {
                         var compressedSize = BinaryPrimitives.ReadInt32LittleEndian(frame.GetBuffer().AsSpan(69, 4));
                         if (compressedSize < 0 || compressedSize > MaxFrameBytes)
-                            throw new InvalidDataException($"视频帧声明长度无效：{compressedSize}");
+                            throw new InvalidDataException($"Invalid declared video frame length: {compressedSize}");
                         complete |= frame.Length == compressedSize + 86;
                         if (frame.Length > compressedSize + 86)
-                            throw new InvalidDataException("视频分片长度超过帧头声明长度");
+                            throw new InvalidDataException("Video fragment exceeds the length declared in the frame header");
                     }
                     if (complete)
                     {
@@ -223,13 +223,13 @@ public sealed class NativeKvmClient : IAsyncDisposable
                     }
                     break;
                 case 9:
-                    StateChanged?.Invoke(this, "BMC 报告当前没有视频信号");
+                    StateChanged?.Invoke(this, "BMC reports no video signal");
                     break;
                 case 12 or 13 or 14 or 15:
-                    StateChanged?.Invoke(this, $"收到键鼠加密控制包：类型 {packet.Type}，状态 {packet.Status}");
+                    StateChanged?.Invoke(this, $"Received keyboard/mouse encryption control packet: type {packet.Type}, status {packet.Status}");
                     break;
                 case 8:
-                    throw new InvalidDataException($"BMC 关闭 KVM 会话，状态 {packet.Status}");
+                    throw new InvalidDataException($"BMC closed the KVM session with status {packet.Status}");
             }
         }
     }
@@ -249,7 +249,7 @@ public sealed class NativeKvmClient : IAsyncDisposable
     {
         var bytes = Encoding.ASCII.GetBytes(value);
         if (bytes.Length > size)
-            throw new InvalidDataException("KVM 会话字段超过协议允许长度");
+            throw new InvalidDataException("KVM session field exceeds the protocol length limit");
         bytes.CopyTo(target, offset);
     }
 
@@ -262,7 +262,7 @@ public sealed class NativeKvmClient : IAsyncDisposable
                 var buffer = _incoming.GetBuffer();
                 var size = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(_incomingOffset + 2, 4));
                 if (size > MaxMessageBytes)
-                    throw new InvalidDataException("IVTP 数据包超过允许大小");
+                    throw new InvalidDataException("IVTP packet exceeds the allowed size");
                 if (_incoming.Length - _incomingOffset >= size + 8)
                 {
                     var type = BinaryPrimitives.ReadUInt16LittleEndian(buffer.AsSpan(_incomingOffset));
@@ -295,16 +295,16 @@ public sealed class NativeKvmClient : IAsyncDisposable
     private async Task<byte[]> ReceiveMessageAsync(CancellationToken cancellationToken)
     {
         if (_socket is null)
-            throw new InvalidOperationException("KVM WebSocket 尚未连接");
+            throw new InvalidOperationException("KVM WebSocket is not connected");
         using var message = new MemoryStream();
         var buffer = new byte[81920];
         while (true)
         {
             var result = await _socket.ReceiveAsync(buffer, cancellationToken);
             if (result.MessageType == WebSocketMessageType.Close)
-                throw new EndOfStreamException("BMC 关闭了 WebSocket");
+                throw new EndOfStreamException("BMC closed the WebSocket");
             if (message.Length + result.Count > MaxMessageBytes)
-                throw new InvalidDataException("WebSocket 消息超过允许大小");
+                throw new InvalidDataException("WebSocket message exceeds the allowed size");
             message.Write(buffer, 0, result.Count);
             if (!result.EndOfMessage)
                 continue;
@@ -384,7 +384,7 @@ public sealed class NativeKvmClient : IAsyncDisposable
     {
         var body = await response.Content.ReadAsStringAsync(cancellationToken);
         if (body.Length > 1024 * 1024)
-            throw new InvalidDataException("BMC 会话响应过大");
+            throw new InvalidDataException("BMC session response is too large");
         return string.IsNullOrWhiteSpace(body) ? null : JsonNode.Parse(body);
     }
 
@@ -423,7 +423,7 @@ public sealed class NativeKvmClient : IAsyncDisposable
                 {
                     using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
                     await SendPacketAsync(8, null, 0, timeout.Token);
-                    await _socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "关闭 KVM", timeout.Token);
+                    await _socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "Close KVM", timeout.Token);
                 }
             }
             catch (Exception)
@@ -449,7 +449,7 @@ public sealed class NativeKvmClient : IAsyncDisposable
         _customCa?.Dispose();
         _customCa = null;
         if (!_failed)
-            StateChanged?.Invoke(this, "原生 KVM 已断开");
+            StateChanged?.Invoke(this, "Native KVM disconnected");
     }
 
     public async ValueTask DisposeAsync()

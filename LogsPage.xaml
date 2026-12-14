@@ -20,16 +20,16 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="日志中心" Style="{StaticResource PageTitleTextBlockStyle}" />
-                <TextBlock Text="按服务发现日志，再进行时间、级别和文本筛选；结果按时间倒序。" Style="{StaticResource SecondaryTextBlockStyle}" Margin="0,6,0,0" />
+                <TextBlock Text="Log Center" Style="{StaticResource PageTitleTextBlockStyle}" />
+                <TextBlock Text="Discover logs by service, then filter by time, severity, and text. Results are sorted newest first." Style="{StaticResource SecondaryTextBlockStyle}" Margin="0,6,0,0" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                <Button Content="导出文本" Command="{x:Bind ViewModel.ExportTextCommand}" />
-                <Button Content="导出 JSON" Command="{x:Bind ViewModel.ExportJsonCommand}" />
+                <Button Content="Export Text" Command="{x:Bind ViewModel.ExportTextCommand}" />
+                <Button Content="Export JSON" Command="{x:Bind ViewModel.ExportJsonCommand}" />
             </StackPanel>
         </Grid>
 
-        <Expander Grid.Row="1" Header="日志查询与筛选（点击展开或收起）" IsExpanded="True" ExpandDirection="Down" Margin="0,16,0,12">
+        <Expander Grid.Row="1" Header="Log query and filters (click to expand or collapse)" IsExpanded="True" ExpandDirection="Down" Margin="0,16,0,12">
             <Border Style="{StaticResource CardBorderStyle}" Padding="16">
                 <StackPanel Spacing="12">
                     <Grid ColumnSpacing="12">
@@ -39,25 +39,25 @@
                             <ColumnDefinition Width="170" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <ComboBox Grid.Column="0" Header="日志类型" Margin="0,0,0,10" ItemsSource="{x:Bind ViewModel.ModeOptions}" DisplayMemberPath="Label" SelectedIndex="{x:Bind ViewModel.SelectedModeIndex, Mode=TwoWay}" />
-                        <ComboBox Grid.Column="1" Header="指定服务（可选）" MinWidth="0" Margin="0,0,0,10" ItemsSource="{x:Bind ViewModel.LogServices, Mode=OneWay}" DisplayMemberPath="DisplayName" SelectedItem="{x:Bind ViewModel.SelectedService, Mode=TwoWay}" PlaceholderText="按日志类型自动匹配" Visibility="{x:Bind ViewModel.IsHgxMode, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}" />
-                        <TextBox Grid.Column="1" Header="HGX 日志来源（固定）" MinWidth="0" Margin="0,0,0,10" Text="{x:Bind ViewModel.HgxEntriesPath}" IsReadOnly="True" Visibility="{x:Bind ViewModel.IsHgxMode, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
-                        <NumberBox Grid.Column="2" Header="数量上限（0 全部）" Margin="0,0,0,10" Minimum="0" Maximum="100000" Value="{x:Bind ViewModel.Limit, Mode=TwoWay}" SpinButtonPlacementMode="Inline" />
+                        <ComboBox Grid.Column="0" Header="Log type" Margin="0,0,0,10" ItemsSource="{x:Bind ViewModel.ModeOptions}" DisplayMemberPath="Label" SelectedIndex="{x:Bind ViewModel.SelectedModeIndex, Mode=TwoWay}" />
+                        <ComboBox Grid.Column="1" Header="Specific service (optional)" MinWidth="0" Margin="0,0,0,10" ItemsSource="{x:Bind ViewModel.LogServices, Mode=OneWay}" DisplayMemberPath="DisplayName" SelectedItem="{x:Bind ViewModel.SelectedService, Mode=TwoWay}" PlaceholderText="Match automatically by log type" Visibility="{x:Bind ViewModel.IsHgxMode, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}" />
+                        <TextBox Grid.Column="1" Header="HGX log source (fixed)" MinWidth="0" Margin="0,0,0,10" Text="{x:Bind ViewModel.HgxEntriesPath}" IsReadOnly="True" Visibility="{x:Bind ViewModel.IsHgxMode, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+                        <NumberBox Grid.Column="2" Header="Limit (0 for all)" Margin="0,0,0,10" Minimum="0" Maximum="100000" Value="{x:Bind ViewModel.Limit, Mode=TwoWay}" SpinButtonPlacementMode="Inline" />
                         <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom" Margin="0,0,0,10">
-                            <Button x:Name="QueryLogsButton" Content="查询日志" Style="{StaticResource AccentButtonStyle}" Click="QueryLogsButton_Click" IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBoolean}}" />
-                            <Button Content="清空筛选" Command="{x:Bind ViewModel.ClearFiltersCommand}" />
-                            <Button Content="刷新" Command="{x:Bind ViewModel.RefreshCommand}" />
-                            <Button Content="取消" Command="{x:Bind ViewModel.CancelCommand}" IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+                            <Button x:Name="QueryLogsButton" Content="Query Logs" Style="{StaticResource AccentButtonStyle}" Click="QueryLogsButton_Click" IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBoolean}}" />
+                            <Button Content="Clear Filters" Command="{x:Bind ViewModel.ClearFiltersCommand}" />
+                            <Button Content="Refresh" Command="{x:Bind ViewModel.RefreshCommand}" />
+                            <Button Content="Cancel" Command="{x:Bind ViewModel.CancelCommand}" IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
                         </StackPanel>
                     </Grid>
                     <VariableSizedWrapGrid Orientation="Horizontal">
-                        <CalendarDatePicker Header="指定日期" Width="165" Margin="0,0,12,10" Date="{x:Bind ViewModel.ExactDate, Mode=TwoWay}" PlaceholderText="整天" />
-                        <TextBox Header="时刻" Width="150" Margin="0,0,12,10" Text="{x:Bind ViewModel.ExactTimeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="HH:mm[:ss]" />
-                        <CalendarDatePicker Header="开始日期" Width="165" Margin="0,0,12,10" Date="{x:Bind ViewModel.StartDate, Mode=TwoWay}" PlaceholderText="可选" />
-                        <TextBox Header="开始时间" Width="150" Margin="0,0,12,10" Text="{x:Bind ViewModel.StartTimeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="HH:mm" />
-                        <CalendarDatePicker Header="结束日期" Width="165" Margin="0,0,12,10" Date="{x:Bind ViewModel.EndDate, Mode=TwoWay}" PlaceholderText="可选" />
-                        <TextBox Header="结束时间" Width="150" Margin="0,0,12,10" Text="{x:Bind ViewModel.EndTimeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="HH:mm" />
-                        <TextBox Header="相对时长" Width="150" Margin="0,0,12,10" Text="{x:Bind ViewModel.Duration, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="30m / 2h / 7d" />
+                        <CalendarDatePicker Header="Exact date" Width="165" Margin="0,0,12,10" Date="{x:Bind ViewModel.ExactDate, Mode=TwoWay}" PlaceholderText="All day" />
+                        <TextBox Header="Time" Width="150" Margin="0,0,12,10" Text="{x:Bind ViewModel.ExactTimeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="HH:mm[:ss]" />
+                        <CalendarDatePicker Header="Start date" Width="165" Margin="0,0,12,10" Date="{x:Bind ViewModel.StartDate, Mode=TwoWay}" PlaceholderText="Optional" />
+                        <TextBox Header="Start time" Width="150" Margin="0,0,12,10" Text="{x:Bind ViewModel.StartTimeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="HH:mm" />
+                        <CalendarDatePicker Header="End date" Width="165" Margin="0,0,12,10" Date="{x:Bind ViewModel.EndDate, Mode=TwoWay}" PlaceholderText="Optional" />
+                        <TextBox Header="End time" Width="150" Margin="0,0,12,10" Text="{x:Bind ViewModel.EndTimeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="HH:mm" />
+                        <TextBox Header="Relative duration" Width="150" Margin="0,0,12,10" Text="{x:Bind ViewModel.Duration, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="30m / 2h / 7d" />
                     </VariableSizedWrapGrid>
                 </StackPanel>
             </Border>
@@ -69,15 +69,15 @@
                 <ColumnDefinition Width="220" />
                 <ColumnDefinition Width="220" />
             </Grid.ColumnDefinitions>
-            <TextBox Header="结果内搜索" PlaceholderText="消息、ID、服务、时间" Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-            <ComboBox Grid.Column="1" Header="严重性" ItemsSource="{x:Bind ViewModel.SeverityOptions}" SelectedItem="{x:Bind ViewModel.SelectedSeverity, Mode=TwoWay}" HorizontalAlignment="Stretch" />
+            <TextBox Header="Search results" PlaceholderText="Message, ID, service, or time" Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <ComboBox Grid.Column="1" Header="Severity" ItemsSource="{x:Bind ViewModel.SeverityOptions}" SelectedItem="{x:Bind ViewModel.SelectedSeverity, Mode=TwoWay}" HorizontalAlignment="Stretch" />
         </Grid>
         <StackPanel Grid.Row="3" Margin="0,12,0,0">
             <ProgressBar IsIndeterminate="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
             <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,5,0,0" />
             <TextBlock Text="{x:Bind ViewModel.ProgressMessage, Mode=OneWay}" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,2,0,8" />
             <InfoBar Severity="Error" IsOpen="True" IsClosable="False" Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" Visibility="{x:Bind ViewModel.ErrorMessage, Mode=OneWay, Converter={StaticResource StringToVisibility}}" Margin="0,0,0,8" />
-            <InfoBar Severity="Warning" IsOpen="True" IsClosable="False" Title="部分日志读取失败" Visibility="{x:Bind ViewModel.ReadErrors.Count, Mode=OneWay, Converter={StaticResource CountToVisibility}}">
+            <InfoBar Severity="Warning" IsOpen="True" IsClosable="False" Title="Some logs could not be read" Visibility="{x:Bind ViewModel.ReadErrors.Count, Mode=OneWay, Converter={StaticResource CountToVisibility}}">
                 <ItemsControl ItemsSource="{x:Bind ViewModel.ReadErrors, Mode=OneWay}" />
             </InfoBar>
         </StackPanel>
@@ -92,7 +92,7 @@
                     ItemsSource="{x:Bind ViewModel.Records, Mode=OneWay}"
                     SelectedItem="{x:Bind ViewModel.SelectedRecord, Mode=TwoWay}"
                     DoubleTapped="RecordsList_DoubleTapped"
-                    AutomationProperties.Name="日志查询结果">
+                    AutomationProperties.Name="Log query results">
                     <ListView.ItemTemplate>
                         <DataTemplate>
                             <Grid Margin="6,4" ColumnSpacing="10">
@@ -123,7 +123,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="日志详情" Style="{StaticResource SectionTitleTextBlockStyle}" />
+                                <TextBlock Text="Log Details" Style="{StaticResource SectionTitleTextBlockStyle}" />
                                 <TextBlock Text="{Binding EntryId}" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,3,0,0" />
                             </StackPanel>
                             <Border Grid.Column="1" Style="{StaticResource BadgeBorderStyle}" Background="{Binding Severity, Converter={StaticResource HealthToBrush}}" Width="64" Height="28" VerticalAlignment="Center">
@@ -132,23 +132,23 @@
                         </Grid>
                         <TextBlock Text="{Binding Message}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
                         <StackPanel Spacing="4">
-                            <TextBlock Text="时间" Style="{StaticResource CaptionWrapTextBlockStyle}" />
+                            <TextBlock Text="Timestamp" Style="{StaticResource CaptionWrapTextBlockStyle}" />
                             <TextBlock Text="{Binding Timestamp}" TextWrapping="Wrap" />
                         </StackPanel>
                         <StackPanel Spacing="4">
-                            <TextBlock Text="消息 ID" Style="{StaticResource CaptionWrapTextBlockStyle}" />
+                            <TextBlock Text="Message ID" Style="{StaticResource CaptionWrapTextBlockStyle}" />
                             <TextBlock Text="{Binding MessageId}" TextWrapping="Wrap" />
                         </StackPanel>
                         <StackPanel Spacing="4">
-                            <TextBlock Text="来源" Style="{StaticResource CaptionWrapTextBlockStyle}" />
+                            <TextBlock Text="Source" Style="{StaticResource CaptionWrapTextBlockStyle}" />
                             <TextBlock Text="{Binding Origin}" TextWrapping="Wrap" />
                         </StackPanel>
                         <StackPanel Spacing="4">
-                            <TextBlock Text="处理建议" Style="{StaticResource CaptionWrapTextBlockStyle}" />
+                            <TextBlock Text="Recommended Action" Style="{StaticResource CaptionWrapTextBlockStyle}" />
                             <TextBlock Text="{Binding Resolution}" TextWrapping="Wrap" />
                         </StackPanel>
-                        <Button Content="打开原始资源" Click="OpenLogResource_Click" HorizontalAlignment="Left" />
-                        <TextBlock Text="原始 JSON" Style="{StaticResource CaptionWrapTextBlockStyle}" />
+                        <Button Content="Open Raw Resource" Click="OpenLogResource_Click" HorizontalAlignment="Left" />
+                        <TextBlock Text="Raw JSON" Style="{StaticResource CaptionWrapTextBlockStyle}" />
                         <TextBox Text="{Binding RawJson}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" MaxHeight="320" FontFamily="Cascadia Mono, Consolas" FontSize="12" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
                     </StackPanel>
                 </ScrollViewer>

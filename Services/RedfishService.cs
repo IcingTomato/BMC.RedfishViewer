@@ -118,7 +118,7 @@ public sealed class RedfishService
             {
                 services = available.Where(service => service.Url == specificServiceUrl).ToArray();
                 if (services.Count == 0)
-                    throw new RedfishError("未找到指定的日志服务", specificServiceUrl);
+                    throw new RedfishError("The specified log service was not found", specificServiceUrl);
             }
             else
             {
@@ -163,7 +163,7 @@ public sealed class RedfishService
     public async Task<ComponentResult> GetComponentAsync(string key, int limit = 0, CancellationToken cancellationToken = default)
     {
         if (!RedfishJson.ComponentLabels.ContainsKey(key))
-            throw new RedfishError($"未知部件 {key}");
+            throw new RedfishError($"Unknown component: {key}");
         var results = new List<ComponentItem>();
         var errors = new List<string>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -368,8 +368,8 @@ public sealed class RedfishService
             : services.Where(service => $"{service.Owner} {service.Url}".Contains("hgx", StringComparison.OrdinalIgnoreCase)).ToArray();
         if (selected.Length == 0)
         {
-            var availableNames = string.Join("、", services.Select(service => service.Name));
-            throw new RedfishError($"未找到 {mode.ToUpperInvariant()} 日志服务；可用服务: {(availableNames.Length > 0 ? availableNames : "无")}");
+            var availableNames = string.Join(", ", services.Select(service => service.Name));
+            throw new RedfishError($"No {mode.ToUpperInvariant()} log service was found. Available services: {(availableNames.Length > 0 ? availableNames : "none")}");
         }
         return selected;
     }

@@ -26,7 +26,7 @@ public sealed partial class ResourceBrowserViewModel : PageViewModelBase
     public ObservableCollection<ResourceLink> Links { get; } = [];
 
     [ObservableProperty] public partial string CurrentPath { get; set; }
-    [ObservableProperty] public partial string ResourceTitle { get; set; } = "Redfish 资源";
+    [ObservableProperty] public partial string ResourceTitle { get; set; } = "Redfish Resource";
     [ObservableProperty] public partial string ResourceUrl { get; set; } = "";
     [ObservableProperty] public partial string HttpStatus { get; set; } = "";
     [ObservableProperty] public partial string AllowMethods { get; set; } = "";
@@ -43,7 +43,7 @@ public sealed partial class ResourceBrowserViewModel : PageViewModelBase
         var succeeded = false;
         await RunOperationAsync(async cancellationToken =>
         {
-            var service = Session.CurrentService ?? throw new InvalidOperationException("请先在“连接”页面添加 BMC");
+            var service = Session.CurrentService ?? throw new InvalidOperationException("Connect to a BMC on the Connection page first");
             _host = service.Client.Host;
             var resource = await service.Client.GetAsync(path, cancellationToken: cancellationToken);
             _resource = resource;
@@ -56,8 +56,8 @@ public sealed partial class ResourceBrowserViewModel : PageViewModelBase
             BuildView(resource);
             HasResource = true;
             succeeded = true;
-            StatusMessage = $"已读取 {ResourceTitle}：{Properties.Count} 个属性，{Links.Count} 个链接";
-        }, $"正在读取 {path}…");
+            StatusMessage = $"Loaded {ResourceTitle}: {Properties.Count} properties and {Links.Count} links";
+        }, $"Reading {path}…");
         if (succeeded && addHistory && !string.IsNullOrEmpty(previousUrl) && previousUrl != _resource?.Url)
         {
             _history.Push(previousUrl);
@@ -93,7 +93,7 @@ public sealed partial class ResourceBrowserViewModel : PageViewModelBase
         if (_resource is null)
             return;
         if (await ExportService.SaveTextAsync($"nvl72_{SafeFileHost(_host)}_resource", ExportFormatter.Resource(_host, _resource)))
-            StatusMessage = "资源已导出为 UTF-8 文本";
+            StatusMessage = "Resource exported as UTF-8 text";
     }
 
     [RelayCommand]
@@ -102,7 +102,7 @@ public sealed partial class ResourceBrowserViewModel : PageViewModelBase
         if (_resource?.Data is null)
             return;
         if (await ExportService.SaveTextAsync($"nvl72_{SafeFileHost(_host)}_resource", RedfishJson.RawJson(_resource.Data), true))
-            StatusMessage = "资源原始 JSON 已导出";
+            StatusMessage = "Raw resource JSON exported";
     }
 
     public async Task ClearLogAsync()
@@ -111,15 +111,15 @@ public sealed partial class ResourceBrowserViewModel : PageViewModelBase
             return;
         await RunOperationAsync(async cancellationToken =>
         {
-            var service = Session.CurrentService ?? throw new InvalidOperationException("请先在“连接”页面添加 BMC");
+            var service = Session.CurrentService ?? throw new InvalidOperationException("Connect to a BMC on the Connection page first");
             await service.Client.ClearLogAsync(_resource, cancellationToken);
-            StatusMessage = "日志已清除，正在刷新当前资源…";
+            StatusMessage = "Log cleared. Refreshing the current resource…";
             var resource = await service.Client.GetAsync(_resource.Url, refresh: true, cancellationToken: cancellationToken);
             _resource = resource;
             RawJson = resource.Data is not null ? RedfishJson.RawJson(resource.Data) : resource.Text;
             BuildView(resource);
-            StatusMessage = "日志已清除并刷新";
-        }, "正在清除日志…");
+            StatusMessage = "Log cleared and refreshed";
+        }, "Clearing log…");
     }
 
     private void BuildView(RedfishResource resource)
@@ -138,19 +138,19 @@ public sealed partial class ResourceBrowserViewModel : PageViewModelBase
                         continue;
                     var url = RedfishJson.GetString(member, "@odata.id") ?? "";
                     if (url.Length > 0)
-                        Links.Add(new ResourceLink(RedfishJson.ResourceName(member, url), url, $"成员 {index + 1}"));
+                        Links.Add(new ResourceLink(RedfishJson.ResourceName(member, url), url, $"Member {index + 1}"));
                 }
             }
             var next = RedfishJson.GetString(obj, "Members@odata.nextLink") ?? "";
             if (next.Length > 0)
-                Links.Add(new ResourceLink("下一页", next, "Members@odata.nextLink"));
+                Links.Add(new ResourceLink("Next Page", next, "Members@odata.nextLink"));
             foreach (var pair in obj)
             {
                 if (pair.Key is "Members" or "Members@odata.nextLink" or "@odata.context" or "@odata.etag")
                     continue;
                 if (pair.Key == "Actions" && pair.Value is JsonObject actions)
                 {
-                    Properties.Add(new PropertyRow("操作", "仅 ClearLog 可在确认后执行，其他 Action 不执行"));
+                    Properties.Add(new PropertyRow("Actions", "Only ClearLog can be executed after confirmation; other actions are never executed"));
                     foreach (var action in actions)
                     {
                         var target = RedfishJson.GetString(action.Value, "target") ?? "";
@@ -163,7 +163,7 @@ public sealed partial class ResourceBrowserViewModel : PageViewModelBase
                         var info = RedfishJson.GetProperty(action.Value, "@Redfish.ActionInfo");
                         var infoLink = info is JsonObject ? RedfishJson.GetString(info, "@odata.id") ?? "" : info is JsonValue ? RedfishJson.ScalarText(info) : "";
                         if (infoLink.Length > 0)
-                            Links.Add(new ResourceLink($"{action.Key} 参数说明", infoLink, "ActionInfo"));
+                            Links.Add(new ResourceLink($"{action.Key} Parameter Info", infoLink, "ActionInfo"));
                     }
                     continue;
                 }
@@ -190,11 +190,11 @@ public sealed partial class ResourceBrowserViewModel : PageViewModelBase
         }
         else if (resource.Text.Length > 0)
         {
-            Properties.Add(new PropertyRow($"非 JSON 内容（{resource.ContentType}）", resource.Text));
+            Properties.Add(new PropertyRow($"Non-JSON content ({resource.ContentType})", resource.Text));
         }
         else
         {
-            Properties.Add(new PropertyRow("无可解析正文", resource.ContentType));
+            Properties.Add(new PropertyRow("No parsable body", resource.ContentType));
         }
     }
 }

@@ -22,11 +22,11 @@ public sealed partial class OverviewViewModel : PageViewModelBase
     public AppSession Session { get; }
     public IReadOnlyList<PowerAction> PowerActions { get; } =
     [
-        new("On", "开机", MaterialIconKind.PowerOn, "开启系统电源"),
-        new("GracefulShutdown", "正常关机", MaterialIconKind.GracefulShutdown, "正常关闭系统电源"),
-        new("ForceOff", "强制断电", MaterialIconKind.ForceOff, "立即强制断电"),
-        new("ForceRestart", "强制重启", MaterialIconKind.ForceRestart, "强制重启系统"),
-        new("PowerCycle", "电源循环", MaterialIconKind.PowerCycle, "断电后重新上电")
+        new("On", "On", MaterialIconKind.PowerOn, "Power on the system"),
+        new("GracefulShutdown", "Shutdown", MaterialIconKind.GracefulShutdown, "Shut down the system gracefully"),
+        new("ForceOff", "Force Off", MaterialIconKind.ForceOff, "Power off the system immediately"),
+        new("ForceRestart", "Restart", MaterialIconKind.ForceRestart, "Restart the system forcibly"),
+        new("PowerCycle", "Power Cycle", MaterialIconKind.PowerCycle, "Power off and then power on the system")
     ];
     [ObservableProperty] public partial bool HasPowerControl { get; set; }
     [ObservableProperty] public partial string PowerResetTarget { get; set; } = "";
@@ -41,7 +41,7 @@ public sealed partial class OverviewViewModel : PageViewModelBase
     {
         await RunOperationAsync(async cancellationToken =>
         {
-            var service = Session.CurrentService ?? throw new InvalidOperationException("请先在“连接”页面添加 BMC");
+            var service = Session.CurrentService ?? throw new InvalidOperationException("Connect to a BMC on the Connection page first");
             if (refresh)
                 service.Reset();
             _host = service.Client.Host;
@@ -91,15 +91,15 @@ public sealed partial class OverviewViewModel : PageViewModelBase
             {
                 var health = RedfishJson.ScalarText(RedfishJson.GetProperty(RedfishJson.GetProperty(owner.Data, "Status"), "HealthRollup") ??
                     RedfishJson.GetProperty(RedfishJson.GetProperty(owner.Data, "Status"), "Health") ??
-                    RedfishJson.GetProperty(owner.Data, "PowerState") ?? "未知");
+                    RedfishJson.GetProperty(owner.Data, "PowerState") ?? "Unknown");
                 Cards.Add(new OverviewCard(RedfishJson.RootLabels.GetValueOrDefault(owner.Kind, owner.Kind), owner.Name,
                     owner.Url, health, RedfishJson.SummaryPairs(owner.Data)));
             }
             ReadErrors.Clear();
             foreach (var error in service.DiscoveryErrors.Distinct())
                 ReadErrors.Add(error);
-            StatusMessage = $"已更新 {_host}：{Cards.Count} 个系统资源";
-        }, "正在汇总系统、机箱和 BMC 状态…");
+            StatusMessage = $"Updated {_host}: {Cards.Count} resources";
+        }, "Loading system, chassis, and BMC status…");
     }
 
     public async Task ResetPowerAsync(string resetType)
@@ -108,10 +108,10 @@ public sealed partial class OverviewViewModel : PageViewModelBase
             return;
         await RunOperationAsync(async cancellationToken =>
         {
-            var service = Session.CurrentService ?? throw new InvalidOperationException("请先在“连接”页面添加 BMC");
+            var service = Session.CurrentService ?? throw new InvalidOperationException("Connect to a BMC on the Connection page first");
             await service.Client.ResetSystemAsync(PowerResetTarget, resetType, cancellationToken);
-            StatusMessage = $"已发送 {resetType} 电源操作；请刷新确认实际状态";
-        }, $"正在发送 {resetType} 电源操作…");
+            StatusMessage = $"Sent {resetType}. Refresh to confirm the actual power state.";
+        }, $"Sending {resetType}…");
     }
 
     public async Task RestartBmcAsync()
@@ -120,10 +120,10 @@ public sealed partial class OverviewViewModel : PageViewModelBase
             return;
         await RunOperationAsync(async cancellationToken =>
         {
-            var service = Session.CurrentService ?? throw new InvalidOperationException("请先在“连接”页面添加 BMC");
+            var service = Session.CurrentService ?? throw new InvalidOperationException("Connect to a BMC on the Connection page first");
             await service.Client.ResetManagerAsync(BmcResetTarget, cancellationToken);
-            StatusMessage = "BMC 重启请求已接受；管理连接可能中断，请稍后刷新或重新连接";
-        }, "正在发送 BMC ForceRestart 重启请求…");
+            StatusMessage = "BMC restart accepted. The management connection may drop; refresh or reconnect later.";
+        }, "Sending BMC ForceRestart…");
     }
 
     private static string ActionTarget(JsonNode? data, string actionName)
@@ -144,7 +144,7 @@ public sealed partial class OverviewViewModel : PageViewModelBase
             return;
         var content = ExportFormatter.Overview(_host, _rootResource, _owners, ReadErrors.ToArray());
         if (await ExportService.SaveTextAsync($"nvl72_{SafeFileHost(_host)}_summary", content))
-            StatusMessage = "整机摘要已导出";
+            StatusMessage = "Overview exported";
     }
 
     [RelayCommand]
@@ -163,7 +163,7 @@ public sealed partial class OverviewViewModel : PageViewModelBase
             }).ToArray())
         };
         if (await ExportService.SaveTextAsync($"nvl72_{SafeFileHost(_host)}_summary", data.ToJsonString(new() { WriteIndented = true }), true))
-            StatusMessage = "原始 JSON 已导出";
+            StatusMessage = "Raw JSON exported";
     }
 
     [RelayCommand]

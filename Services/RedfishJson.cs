@@ -14,52 +14,52 @@ public static partial class RedfishJson
 
     private static readonly Dictionary<string, string> KeyLabels = new()
     {
-        ["Id"] = "标识", ["Name"] = "名称", ["Description"] = "描述", ["Status"] = "状态",
-        ["Health"] = "健康", ["HealthRollup"] = "综合健康", ["State"] = "状态", ["PowerState"] = "电源状态",
-        ["Manufacturer"] = "制造商", ["Model"] = "型号", ["SerialNumber"] = "序列号", ["PartNumber"] = "部件号",
-        ["SKU"] = "SKU", ["AssetTag"] = "资产标签", ["UUID"] = "UUID", ["Product"] = "产品", ["Vendor"] = "厂商", ["FirmwareVersion"] = "固件版本",
-        ["Version"] = "版本", ["RedfishVersion"] = "Redfish 版本", ["ProcessorType"] = "处理器类型",
-        ["Socket"] = "插槽", ["TotalCores"] = "核心数", ["TotalThreads"] = "线程数", ["MaxSpeedMHz"] = "最大频率",
-        ["MemorySizeMiB"] = "内存容量", ["CapacityMiB"] = "容量", ["SpeedMHz"] = "频率", ["Created"] = "创建时间",
-        ["EventTimestamp"] = "事件时间", ["Severity"] = "严重性", ["Message"] = "消息", ["MessageId"] = "消息 ID",
-        ["EntryType"] = "条目类型", ["OriginOfCondition"] = "事件来源", ["Resolution"] = "处理建议",
-        ["Reading"] = "读数", ["ReadingUnits"] = "单位", ["BandwidthPercent"] = "带宽利用率",
-        ["CapacityUtilizationPercent"] = "容量利用率", ["OperatingSpeedMHz"] = "运行频率", ["LifeTime"] = "生命周期",
-        ["UpperThresholdCritical"] = "严重上限",
-        ["UpperThresholdFatal"] = "致命上限", ["LowerThresholdCritical"] = "严重下限", ["LowerThresholdFatal"] = "致命下限",
-        ["LinkStatus"] = "链路状态", ["MACAddress"] = "MAC 地址", ["IPv4Addresses"] = "IPv4 地址",
-        ["IPv6Addresses"] = "IPv6 地址", ["Address"] = "地址", ["SubnetMask"] = "子网掩码",
-        ["Gateway"] = "网关", ["Enabled"] = "启用", ["UserName"] = "用户名", ["RoleId"] = "角色",
-        ["Locked"] = "已锁定", ["Members"] = "成员", ["Actions"] = "操作"
+        ["Id"] = "ID", ["Name"] = "Name", ["Description"] = "Description", ["Status"] = "Status",
+        ["Health"] = "Health", ["HealthRollup"] = "Health Rollup", ["State"] = "Status", ["PowerState"] = "Power State",
+        ["Manufacturer"] = "Manufacturer", ["Model"] = "Model", ["SerialNumber"] = "Serial Number", ["PartNumber"] = "Part Number",
+        ["SKU"] = "SKU", ["AssetTag"] = "Asset Tag", ["UUID"] = "UUID", ["Product"] = "Product", ["Vendor"] = "Vendor", ["FirmwareVersion"] = "Firmware Version",
+        ["Version"] = "Version", ["RedfishVersion"] = "Redfish Version", ["ProcessorType"] = "Processor Type",
+        ["Socket"] = "Socket", ["TotalCores"] = "Total Cores", ["TotalThreads"] = "Total Threads", ["MaxSpeedMHz"] = "Max Speed",
+        ["MemorySizeMiB"] = "Memory Size", ["CapacityMiB"] = "Capacity", ["SpeedMHz"] = "Speed", ["Created"] = "Created",
+        ["EventTimestamp"] = "Event Time", ["Severity"] = "Severity", ["Message"] = "Message", ["MessageId"] = "Message ID",
+        ["EntryType"] = "Entry Type", ["OriginOfCondition"] = "Event Source", ["Resolution"] = "Recommended Action",
+        ["Reading"] = "Reading", ["ReadingUnits"] = "Units", ["BandwidthPercent"] = "Bandwidth Utilization",
+        ["CapacityUtilizationPercent"] = "Capacity Utilization", ["OperatingSpeedMHz"] = "Operating Speed", ["LifeTime"] = "Lifetime",
+        ["UpperThresholdCritical"] = "Upper Critical",
+        ["UpperThresholdFatal"] = "Upper Fatal", ["LowerThresholdCritical"] = "Lower Critical", ["LowerThresholdFatal"] = "Lower Fatal",
+        ["LinkStatus"] = "Link Status", ["MACAddress"] = "MAC Address", ["IPv4Addresses"] = "IPv4 Addresses",
+        ["IPv6Addresses"] = "IPv6 Addresses", ["Address"] = "Address", ["SubnetMask"] = "Subnet Mask",
+        ["Gateway"] = "Gateway", ["Enabled"] = "Enabled", ["UserName"] = "Username", ["RoleId"] = "Role",
+        ["Locked"] = "Locked", ["Members"] = "Members", ["Actions"] = "Actions"
     };
 
     private static readonly Dictionary<string, string> StatusWords = new()
     {
-        ["OK"] = "正常", ["Good"] = "正常", ["Enabled"] = "启用", ["Disabled"] = "禁用",
-        ["Absent"] = "不存在", ["StandbyOffline"] = "待机离线", ["StandbySpare"] = "待机备用",
-        ["InTest"] = "测试中", ["Starting"] = "启动中", ["Updating"] = "更新中",
-        ["UnavailableOffline"] = "离线不可用", ["Deferring"] = "延迟", ["Quiesced"] = "静默",
-        ["Warning"] = "警告", ["Critical"] = "严重", ["Fatal"] = "致命", ["Informational"] = "信息",
-        ["On"] = "开启", ["Off"] = "关闭"
+        ["OK"] = "OK", ["Good"] = "OK", ["Enabled"] = "Enabled", ["Disabled"] = "Disabled",
+        ["Absent"] = "Absent", ["StandbyOffline"] = "Standby Offline", ["StandbySpare"] = "Standby Spare",
+        ["InTest"] = "In Test", ["Starting"] = "Starting", ["Updating"] = "Updating",
+        ["UnavailableOffline"] = "Unavailable Offline", ["Deferring"] = "Deferred", ["Quiesced"] = "Quiesced",
+        ["Warning"] = "Warning", ["Critical"] = "Critical", ["Fatal"] = "Fatal", ["Informational"] = "Info",
+        ["On"] = "On", ["Off"] = "Off"
     };
 
     public static readonly IReadOnlyDictionary<string, string> RootLabels = new Dictionary<string, string>
     {
-        ["Systems"] = "计算系统", ["Chassis"] = "机箱与部件", ["Managers"] = "管理控制器",
-        ["AccountService"] = "账号与权限", ["SessionService"] = "会话服务", ["EventService"] = "事件服务",
-        ["TaskService"] = "任务服务", ["UpdateService"] = "更新与固件", ["CertificateService"] = "证书服务",
-        ["Registries"] = "消息注册表", ["JsonSchemas"] = "JSON Schema", ["TelemetryService"] = "遥测服务",
-        ["CompositionService"] = "组合服务", ["Cables"] = "线缆", ["Fabrics"] = "互连网络",
-        ["Facilities"] = "设施", ["ResourceBlocks"] = "资源块", ["Storage"] = "存储服务", ["LicenseService"] = "许可证服务"
+        ["Systems"] = "Computer System", ["Chassis"] = "Chassis & Components", ["Managers"] = "Management Controller",
+        ["AccountService"] = "Accounts & Access", ["SessionService"] = "Session Service", ["EventService"] = "Event Service",
+        ["TaskService"] = "Task Service", ["UpdateService"] = "Firmware & Updates", ["CertificateService"] = "Certificate Service",
+        ["Registries"] = "Message Registries", ["JsonSchemas"] = "JSON Schema", ["TelemetryService"] = "Telemetry Service",
+        ["CompositionService"] = "Composition Service", ["Cables"] = "Cables", ["Fabrics"] = "Fabrics",
+        ["Facilities"] = "Facilities", ["ResourceBlocks"] = "Resource Blocks", ["Storage"] = "Storage Service", ["LicenseService"] = "License Service"
     };
 
     public static readonly IReadOnlyDictionary<string, string> ComponentLabels = new Dictionary<string, string>
     {
-        ["system"] = "计算系统", ["chassis"] = "机箱", ["bmc"] = "BMC 管理控制器",
-        ["cpu"] = "CPU 处理器", ["gpu"] = "GPU 处理器", ["memory"] = "内存 / 显存", ["storage"] = "存储",
-        ["network"] = "网络接口", ["pcie"] = "PCIe 设备", ["bios"] = "BIOS", ["fan"] = "风扇",
-        ["power"] = "电源", ["sensor"] = "传感器", ["firmware"] = "固件清单", ["account"] = "账号",
-        ["certificate"] = "证书", ["event"] = "事件服务", ["task"] = "任务"
+        ["system"] = "Computer System", ["chassis"] = "Chassis", ["bmc"] = "BMC Management Controller",
+        ["cpu"] = "CPU Processors", ["gpu"] = "GPU Processors", ["memory"] = "Memory / GPU Memory", ["storage"] = "Storage",
+        ["network"] = "Network Interfaces", ["pcie"] = "PCIe Devices", ["bios"] = "BIOS", ["fan"] = "Fans",
+        ["power"] = "Power", ["sensor"] = "Sensors", ["firmware"] = "Firmware Inventory", ["account"] = "Accounts",
+        ["certificate"] = "Certificates", ["event"] = "Event Service", ["task"] = "Tasks"
     };
 
     private static readonly string[] SummaryPriority =
@@ -93,13 +93,13 @@ public static partial class RedfishJson
     public static string ScalarText(JsonNode? node, string key = "")
     {
         if (node is null || node.GetValueKind() == JsonValueKind.Null)
-            return "无";
+            return "N/A";
         if (node is not JsonValue value)
             return node.ToJsonString();
         if (node.GetValueKind() == JsonValueKind.True)
-            return "是";
+            return "Yes";
         if (node.GetValueKind() == JsonValueKind.False)
-            return "否";
+            return "No";
         if (value.TryGetValue<string>(out var text))
         {
             text = Regex.Replace(text, @"\s+", " ").Trim();
@@ -151,11 +151,11 @@ public static partial class RedfishJson
         {
             if (array.Count == 0)
             {
-                rows.Add(new PropertyRow(DisplayPath(prefix), "空列表"));
+                rows.Add(new PropertyRow(DisplayPath(prefix), "Empty list"));
             }
             else if (array.All(item => item is not JsonObject and not JsonArray))
             {
-                rows.Add(new PropertyRow(DisplayPath(prefix), string.Join("、", array.Select(item => ScalarText(item, prefix)))));
+                rows.Add(new PropertyRow(DisplayPath(prefix), string.Join(", ", array.Select(item => ScalarText(item, prefix)))));
             }
             else
             {
@@ -187,15 +187,15 @@ public static partial class RedfishJson
             }
         }
         if (Uri.TryCreate(url, UriKind.Absolute, out var absolute))
-            return Uri.UnescapeDataString(absolute.AbsolutePath.TrimEnd('/').Split('/').LastOrDefault() ?? "Redfish 资源");
+            return Uri.UnescapeDataString(absolute.AbsolutePath.TrimEnd('/').Split('/').LastOrDefault() ?? "Redfish Resource");
         var path = url.TrimEnd('/');
-        return string.IsNullOrEmpty(path) ? "Redfish 资源" : Uri.UnescapeDataString(path.Split('/').Last());
+        return string.IsNullOrEmpty(path) ? "Redfish Resource" : Uri.UnescapeDataString(path.Split('/').Last());
     }
 
     public static IReadOnlyList<PropertyRow> SummaryPairs(JsonNode? data)
     {
         if (data is not JsonObject obj)
-            return [new PropertyRow("值", ScalarText(data))];
+            return [new PropertyRow("Value", ScalarText(data))];
         var pairs = new List<PropertyRow>();
         foreach (var key in SummaryPriority)
         {
@@ -214,11 +214,11 @@ public static partial class RedfishJson
                     values.Add($"{Translated(key)} {ScalarText(value, key)}");
             }
             if (values.Count > 0)
-                pairs.Add(new PropertyRow("状态", string.Join("；", values)));
+                pairs.Add(new PropertyRow("Status", string.Join("; ", values)));
         }
         else if (status is not null)
         {
-            pairs.Add(new PropertyRow("状态", ScalarText(status, "Status")));
+            pairs.Add(new PropertyRow("Status", ScalarText(status, "Status")));
         }
         if (pairs.Count == 0)
             pairs.AddRange(Flatten(obj).Take(8));
@@ -226,7 +226,7 @@ public static partial class RedfishJson
     }
 
     public static string SummaryText(JsonNode? data) =>
-        string.Join("；", SummaryPairs(data).Take(5).Select(pair => $"{pair.Name}={pair.Value}"));
+        string.Join("; ", SummaryPairs(data).Take(5).Select(pair => $"{pair.Name}={pair.Value}"));
 
     public static string EntryTimestamp(JsonNode? entry)
     {

@@ -23,20 +23,20 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="BMC Redfish Viewer" Style="{StaticResource SectionTitleTextBlockStyle}" />
-                    <TextBlock Text="查询与日志管理" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,2,0,0" />
+                    <TextBlock Text="Redfish queries and log management" Style="{StaticResource CaptionWrapTextBlockStyle}" Margin="0,2,0,0" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                    <HyperlinkButton Content="制作人员" Click="CreditsButton_Click" VerticalAlignment="Center" Padding="8,4" />
+                    <HyperlinkButton Content="Credits" Click="CreditsButton_Click" VerticalAlignment="Center" Padding="8,4" />
                     <controls:MaterialIcon Kind="Link" VerticalAlignment="Center" />
                     <ComboBox
                         x:Name="HostComboBox"
                         MinWidth="250"
                         VerticalAlignment="Center"
-                        PlaceholderText="尚未连接 BMC"
+                        PlaceholderText="No BMC connected"
                         ItemsSource="{x:Bind ViewModel.Session.Hosts, Mode=OneWay}"
                         SelectedItem="{x:Bind ViewModel.Session.SelectedHost, Mode=TwoWay}"
                         SelectionChanged="HostComboBox_SelectionChanged"
-                        AutomationProperties.Name="当前 BMC 主机">
+                        AutomationProperties.Name="Current BMC host">
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
                                 <Grid ColumnSpacing="10">
@@ -67,22 +67,22 @@
             ItemInvoked="NavView_ItemInvoked"
             BackRequested="NavView_BackRequested">
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="连接与主机" Tag="connection" AutomationProperties.Name="连接与主机">
+                <NavigationViewItem Content="Connection &amp; Hosts" Tag="connection" AutomationProperties.Name="Connection &amp; Hosts">
                     <NavigationViewItem.Icon><controls:MaterialIcon Kind="Settings" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="整机摘要" Tag="overview" AutomationProperties.Name="整机摘要">
+                <NavigationViewItem Content="Overview" Tag="overview" AutomationProperties.Name="Overview">
                     <NavigationViewItem.Icon><controls:MaterialIcon Kind="Home" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="远程 KVM" Tag="kvm" AutomationProperties.Name="远程 KVM">
+                <NavigationViewItem Content="Native KVM" Tag="kvm" AutomationProperties.Name="Native KVM">
                     <NavigationViewItem.Icon><controls:MaterialIcon Kind="Monitor" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="日志中心" Tag="logs" AutomationProperties.Name="日志中心">
+                <NavigationViewItem Content="Log Center" Tag="logs" AutomationProperties.Name="Log Center">
                     <NavigationViewItem.Icon><controls:MaterialIcon Kind="Logs" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="部件信息" Tag="components" AutomationProperties.Name="部件信息">
+                <NavigationViewItem Content="Components" Tag="components" AutomationProperties.Name="Components">
                     <NavigationViewItem.Icon><controls:MaterialIcon Kind="Components" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="资源浏览器" Tag="resource" AutomationProperties.Name="资源浏览器">
+                <NavigationViewItem Content="Resource Browser" Tag="resource" AutomationProperties.Name="Resource Browser">
                     <NavigationViewItem.Icon><controls:MaterialIcon Kind="Search" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>

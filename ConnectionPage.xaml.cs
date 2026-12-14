@@ -17,7 +17,7 @@ public sealed partial class ConnectionPage : Page
         var show = BmcPasswordBox.PasswordRevealMode != PasswordRevealMode.Visible;
         BmcPasswordBox.PasswordRevealMode = show ? PasswordRevealMode.Visible : PasswordRevealMode.Hidden;
         RevealPasswordIcon.Kind = show ? MaterialIconKind.EyeOff : MaterialIconKind.Eye;
-        RevealPasswordButton.SetValue(AutomationProperties.NameProperty, show ? "隐藏密码" : "显示密码");
+        RevealPasswordButton.SetValue(AutomationProperties.NameProperty, show ? "Hide password" : "Show password");
     }
 
     private async void ConnectButton_Click(object sender, RoutedEventArgs e)

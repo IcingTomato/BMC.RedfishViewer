@@ -31,7 +31,7 @@ public sealed partial class OverviewPage : Page
         var content = new StackPanel { Spacing = 12 };
         content.Children.Add(new TextBlock
         {
-            Text = $"{action.Description}，确定继续吗？此操作可能中断业务，强制操作还可能导致数据丢失。",
+            Text = $"{action.Description}. Continue? This may interrupt services. Forced actions can also cause data loss.",
             TextWrapping = TextWrapping.Wrap
         });
         content.Children.Add(new TextBlock
@@ -42,10 +42,10 @@ public sealed partial class OverviewPage : Page
         });
         var confirmation = await new ContentDialog
         {
-            Title = $"确认{action.Label}",
+            Title = $"Confirm {action.Label}",
             Content = content,
-            PrimaryButtonText = "确认执行",
-            CloseButtonText = "取消",
+            PrimaryButtonText = "Confirm",
+            CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = XamlRoot
         }.ShowAsync();
@@ -58,7 +58,7 @@ public sealed partial class OverviewPage : Page
         var content = new StackPanel { Spacing = 12 };
         content.Children.Add(new TextBlock
         {
-            Text = "这将重启 BMC 管理控制器，而不是服务器操作系统。BMC 会暂时离线，Redfish、KVM 和电源控制将不可用。确定继续吗？",
+            Text = "This restarts the BMC management controller, not the server operating system. The BMC will be temporarily offline, and Redfish, KVM, and power controls will be unavailable. Continue?",
             TextWrapping = TextWrapping.Wrap
         });
         content.Children.Add(new TextBlock
@@ -69,10 +69,10 @@ public sealed partial class OverviewPage : Page
         });
         var confirmation = await new ContentDialog
         {
-            Title = "确认重启 BMC",
+            Title = "Confirm BMC Restart",
             Content = content,
-            PrimaryButtonText = "重启 BMC",
-            CloseButtonText = "取消",
+            PrimaryButtonText = "Restart BMC",
+            CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = XamlRoot
         }.ShowAsync();

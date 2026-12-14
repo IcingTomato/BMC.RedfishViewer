@@ -13,9 +13,9 @@ public static class ExportService
             SuggestedFileName = suggestedName
         };
         if (json)
-            picker.FileTypeChoices.Add("JSON 文件", new List<string> { ".json" });
+            picker.FileTypeChoices.Add("JSON files", new List<string> { ".json" });
         else
-            picker.FileTypeChoices.Add("UTF-8 文本", new List<string> { ".txt" });
+            picker.FileTypeChoices.Add("UTF-8 text", new List<string> { ".txt" });
         WinRT.Interop.InitializeWithWindow.Initialize(picker, App.WindowHandle);
         var file = await picker.PickSaveFileAsync();
         if (file is null)

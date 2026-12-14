@@ -72,7 +72,7 @@ public sealed class LogRecord
     public required string Url { get; init; }
     public required JsonNode? Data { get; init; }
     public string Timestamp => Services.RedfishJson.EntryTimestamp(Data);
-    public string Severity => Services.RedfishJson.ScalarText(Services.RedfishJson.GetProperty(Data, "Severity") ?? "未知");
+    public string Severity => Services.RedfishJson.ScalarText(Services.RedfishJson.GetProperty(Data, "Severity") ?? "Unknown");
     public string EntryId
     {
         get
@@ -143,7 +143,7 @@ public sealed record ComponentItem(string Url, JsonNode? Data)
          $"{Services.RedfishJson.GetString(Data, "Id")} {Services.RedfishJson.GetString(Data, "Name")}"
             .Contains("DRAM", StringComparison.OrdinalIgnoreCase));
 
-    public string KindLabel => IsGpuDram ? "GPU 显存" : "";
+    public string KindLabel => IsGpuDram ? "GPU Memory" : "";
     public string Name => IsGpuDram ? $"{KindLabel} · {Services.RedfishJson.ResourceName(Data, Url)}" : Services.RedfishJson.ResourceName(Data, Url);
     public string Summary => IsGpuDram && Metrics is not null ? Services.RedfishJson.SummaryText(Metrics) : Services.RedfishJson.SummaryText(Data);
     public IReadOnlyList<PropertyRow> Properties => Services.RedfishJson.SummaryPairs(Data);

@@ -22,11 +22,11 @@ public static class HostParser
                 if (seen.Add(host))
                     hosts.Add(host);
                 if (hosts.Count > MaxHosts)
-                    throw new ArgumentException($"主机数量超过 {MaxHosts}");
+                    throw new ArgumentException($"Host count exceeds {MaxHosts}");
             }
         }
         if (hosts.Count == 0)
-            throw new ArgumentException("请输入至少一个 BMC 地址");
+            throw new ArgumentException("Enter at least one BMC address");
         return hosts;
     }
 
@@ -44,9 +44,9 @@ public static class HostParser
     public static void ValidateSingleHost(string host)
     {
         if (host.Contains("://", StringComparison.Ordinal) || host.Contains('/'))
-            throw new ArgumentException("主机只填写 IP 或主机名，协议和端口请使用对应设置");
+            throw new ArgumentException("Enter only an IP or hostname. Set the protocol and port in their own fields.");
         if (Uri.CheckHostName(host) == UriHostNameType.Unknown)
-            throw new ArgumentException($"无法解析主机地址: {host}");
+            throw new ArgumentException($"Cannot resolve host address: {host}");
     }
 
     private static IEnumerable<string> Expand(string token)
@@ -64,10 +64,10 @@ public static class HostParser
     {
         var parts = token.Split('/');
         if (parts.Length != 2 || !IPAddress.TryParse(parts[0], out var address) || !int.TryParse(parts[1], out var prefix))
-            throw new ArgumentException($"CIDR 地址无效: {token}");
+            throw new ArgumentException($"Invalid CIDR address: {token}");
         var bits = address.AddressFamily == AddressFamily.InterNetwork ? 32 : address.AddressFamily == AddressFamily.InterNetworkV6 ? 128 : 0;
         if (bits == 0 || prefix < 0 || prefix > bits)
-            throw new ArgumentException($"CIDR 地址无效: {token}");
+            throw new ArgumentException($"Invalid CIDR address: {token}");
         var hostBits = bits - prefix;
         var count = BigInteger.One << hostBits;
         EnsureSize(token, count);
@@ -90,29 +90,29 @@ public static class HostParser
     {
         var parts = token.Split('-', 2);
         if (!IPAddress.TryParse(parts[0], out var startAddress))
-            throw new ArgumentException($"地址段无效: {token}");
+            throw new ArgumentException($"Invalid address range: {token}");
         var endText = parts[1];
         IPAddress? endAddress = null;
         if (!endText.Contains('.') && !endText.Contains(':'))
         {
             if (startAddress.AddressFamily != AddressFamily.InterNetwork || !int.TryParse(endText, out var last))
-                throw new ArgumentException($"短写法地址段仅支持 IPv4: {token}");
+                throw new ArgumentException($"Shorthand ranges support IPv4 only: {token}");
             var startBytes = startAddress.GetAddressBytes();
             if (last < startBytes[3] || last > 255)
-                throw new ArgumentException($"地址段结束值无效: {token}");
+                throw new ArgumentException($"Invalid range end value: {token}");
             startBytes[3] = (byte)last;
             endAddress = new IPAddress(startBytes);
         }
         else if (!IPAddress.TryParse(endText, out endAddress))
         {
-            throw new ArgumentException($"地址段无效: {token}");
+            throw new ArgumentException($"Invalid address range: {token}");
         }
         if (startAddress.AddressFamily != endAddress.AddressFamily)
-            throw new ArgumentException($"地址段协议版本不一致: {token}");
+            throw new ArgumentException($"Address range uses different IP versions: {token}");
         var start = ToInteger(startAddress);
         var end = ToInteger(endAddress);
         if (end < start)
-            throw new ArgumentException($"地址段结束地址小于开始地址: {token}");
+            throw new ArgumentException($"Range end is earlier than range start: {token}");
         EnsureSize(token, end - start + 1);
         return Enumerate(startAddress, start, end);
     }
@@ -126,7 +126,7 @@ public static class HostParser
     private static void EnsureSize(string token, BigInteger count)
     {
         if (count > MaxHosts)
-            throw new ArgumentException($"地址段 {token} 超过 {MaxHosts} 个地址");
+            throw new ArgumentException($"Range {token} exceeds {MaxHosts} addresses");
     }
 
     private static BigInteger ToInteger(IPAddress address) =>
