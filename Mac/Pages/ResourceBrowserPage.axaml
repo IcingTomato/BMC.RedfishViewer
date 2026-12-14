@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="BMC.RedfishViewer.Mac.Pages.ResourceBrowserPage"
+             Loaded="ResourceBrowserPage_Loaded">
+  <Grid Margin="24" RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="12">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel>
+        <TextBlock Text="Full Resource Browser" FontSize="28" FontWeight="SemiBold" />
+        <TextBlock Text="Browse dynamic JSON, collection members, and links from the Service Root or any same-origin path." TextWrapping="Wrap" Foreground="#666666" Margin="0,5,0,0" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <Button Content="Clear Log" Click="ClearLogButton_Click" IsVisible="{Binding HasClearLogAction}" Background="#C42B1C" Foreground="White" />
+        <Button Content="Export Text" Command="{Binding ExportTextCommand}" />
+        <Button Content="Export JSON" Command="{Binding ExportJsonCommand}" />
+      </StackPanel>
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
+      <Button Content="Back" Command="{Binding BackCommand}" />
+      <Button Grid.Column="1" Content="Refresh" Command="{Binding RefreshCommand}" />
+      <TextBox Grid.Column="2" Text="{Binding CurrentPath}" PlaceholderText="/redfish/v1/" />
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6">
+        <Button Content="Open" Command="{Binding OpenEnteredPathCommand}" />
+        <Button Content="Cancel" Command="{Binding CancelCommand}" />
+      </StackPanel>
+    </Grid>
+    <StackPanel Grid.Row="2">
+      <ProgressBar IsIndeterminate="{Binding IsBusy}" Height="4" />
+      <TextBlock Text="{Binding StatusMessage}" Foreground="#666666" />
+      <TextBlock Text="{Binding ErrorMessage}" Foreground="#C42B1C" TextWrapping="Wrap" />
+    </StackPanel>
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding HasResource}">
+      <StackPanel>
+        <TextBlock Text="{Binding ResourceTitle}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding ResourceUrl}" Foreground="#666666" TextWrapping="Wrap" />
+      </StackPanel>
+      <Border Grid.Column="1" Background="#EAF3FA" CornerRadius="4" Padding="6,2" Margin="8,0" VerticalAlignment="Top">
+        <TextBlock Text="{Binding HttpStatus}" FontSize="12" />
+      </Border>
+      <Border Grid.Column="2" Background="#EAF3FA" CornerRadius="4" Padding="6,2" Margin="8,0" VerticalAlignment="Top" IsVisible="{Binding AllowMethods}">
+        <TextBlock Text="{Binding AllowMethods}" FontSize="12" />
+      </Border>
+    </Grid>
+    <Grid Grid.Row="4" ColumnDefinitions="2*,3*" ColumnSpacing="16" IsVisible="{Binding HasResource}">
+      <Border BorderBrush="#DDDDDD" BorderThickness="1" CornerRadius="8" Padding="10" Background="White">
+        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+          <StackPanel>
+            <TextBlock Text="Resource Links" FontWeight="SemiBold" />
+            <TextBlock Text="Select a link to browse deeper. Only ClearLog can be executed after confirmation; other actions are never executed." TextWrapping="Wrap" Foreground="#666666" />
+          </StackPanel>
+          <ListBox Grid.Row="1" ItemsSource="{Binding Links}" SelectionChanged="ResourceList_SelectionChanged">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Margin="4" Spacing="3">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Description}" Foreground="#666666" />
+                  <TextBlock Text="{Binding Url}" Foreground="#666666" FontSize="11" TextWrapping="Wrap" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+      <Border Grid.Column="1" BorderBrush="#DDDDDD" BorderThickness="1" CornerRadius="8" Padding="12" Background="White">
+        <TabControl>
+          <TabItem Header="Properties &amp; Links">
+            <ScrollViewer>
+              <ItemsControl ItemsSource="{Binding Properties}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Margin="0,0,0,8" ColumnDefinitions="240,*" ColumnSpacing="12">
+                      <TextBlock Text="{Binding Name}" Foreground="#666666" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem Header="Raw JSON">
+            <TextBox Text="{Binding RawJson}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" Margin="10" FontFamily="Consolas,Menlo,monospace" FontSize="12" />
+          </TabItem>
+        </TabControl>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,54 @@
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using NVL72_RedfishViewer.ViewModels;
+
+namespace BMC.RedfishViewer.Mac.Pages;
+
+public partial class ResourceBrowserPage : UserControl
+{
+    private bool _loaded;
+    private bool _navigating;
+
+    public ResourceBrowserPage() => InitializeComponent();
+
+    private ResourceBrowserViewModel? _viewModel;
+    private ResourceBrowserViewModel ViewModel => _viewModel ??= (ResourceBrowserViewModel)DataContext!;
+
+    private async void ResourceBrowserPage_Loaded(object? sender, RoutedEventArgs e)
+    {
+        if (_loaded || !App.Session.IsConnected)
+            return;
+        _loaded = true;
+        await ViewModel.LoadAsync(ViewModel.CurrentPath);
+    }
+
+    private async void ResourceList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_navigating || sender is not ListBox { SelectedItem: ResourceLink link })
+            return;
+        _navigating = true;
+        try
+        {
+            await ViewModel.OpenLinkAsync(link);
+        }
+        finally
+        {
+            _navigating = false;
+        }
+    }
+
+    private async void ClearLogButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var dialog = new ConfirmDialog
+        {
+            Title = "Confirm Log Clear",
+            Message = "This action cannot be undone. All entries in the current log service will be permanently deleted. Export a JSON backup first.",
+            Target = ViewModel.ClearLogTarget,
+            PrimaryText = "Clear Log"
+        };
+        if (DialogOwner.Get(this) is { } owner)
+            await dialog.ShowDialog(owner);
+        if (dialog.Confirmed)
+            await ViewModel.ClearLogAsync();
+    }
+}

@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="BMC.RedfishViewer.Mac.Pages.ComponentsPage"
+             Loaded="ComponentsPage_Loaded">
+  <Grid Margin="24" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel>
+        <TextBlock Text="Components" FontSize="28" FontWeight="SemiBold" />
+        <TextBlock Text="Read components by category while preserving OEM fields and supporting legacy and current Redfish paths." TextWrapping="Wrap" Foreground="#666666" Margin="0,5,0,0" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <Button Content="Export Text" Command="{Binding ExportTextCommand}" />
+        <Button Content="Export JSON" Command="{Binding ExportJsonCommand}" />
+      </StackPanel>
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="*,190,Auto" ColumnSpacing="10">
+      <StackPanel>
+        <TextBlock Text="Search results" />
+        <TextBox Text="{Binding SearchText}" PlaceholderText="Name, model, serial number, or URL" />
+      </StackPanel>
+      <StackPanel Grid.Column="1">
+        <TextBlock Text="Limit (0 for all)" />
+        <NumericUpDown Minimum="0" Maximum="100000" Value="{Binding Limit, Mode=TwoWay}" Increment="10" />
+      </StackPanel>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Bottom">
+        <Button Content="Refresh" Command="{Binding RefreshCommand}" />
+        <Button Content="Cancel" Command="{Binding CancelCommand}" />
+      </StackPanel>
+    </Grid>
+    <StackPanel Grid.Row="2">
+      <ProgressBar IsIndeterminate="{Binding IsBusy}" Height="4" />
+      <TextBlock Text="{Binding StatusMessage}" Foreground="#666666" />
+      <TextBlock Text="{Binding ErrorMessage}" Foreground="#C42B1C" TextWrapping="Wrap" />
+      <ItemsControl ItemsSource="{Binding ReadErrors}">
+        <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Foreground="#A15C00" TextWrapping="Wrap" /></DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+    <Grid Grid.Row="3" ColumnDefinitions="1.1*,1.8*,2.5*" ColumnSpacing="14">
+      <Border BorderBrush="#DDDDDD" BorderThickness="1" CornerRadius="8" Padding="8" Background="White">
+        <ListBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory, Mode=TwoWay}" SelectionChanged="CategoryList_SelectionChanged">
+          <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" Margin="5" /></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+      <Border Grid.Column="1" BorderBrush="#DDDDDD" BorderThickness="1" CornerRadius="8" Padding="8" Background="White">
+        <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Margin="6" Spacing="4">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Summary}" Foreground="#666666" MaxHeight="52" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Url}" Foreground="#666666" FontSize="11" TextWrapping="Wrap" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+      <Border Grid.Column="2" BorderBrush="#DDDDDD" BorderThickness="1" CornerRadius="8" Padding="16" Background="White">
+        <ScrollViewer>
+          <StackPanel Spacing="12" DataContext="{Binding SelectedItem}">
+            <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Url}" Foreground="#666666" TextWrapping="Wrap" />
+            <Button Content="Open Full Resource" Click="OpenComponentResource_Click" HorizontalAlignment="Left" />
+            <StackPanel Spacing="8" DataContext="{Binding Metrics}">
+              <TextBlock Text="GPU memory metrics (MemoryMetrics)" FontWeight="SemiBold" />
+              <ItemsControl ItemsSource="{Binding MetricsProperties}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Margin="0,0,0,6" ColumnDefinitions="180,*">
+                      <TextBlock Text="{Binding Name}" Foreground="#666666" />
+                      <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="MemoryMetrics raw JSON" Foreground="#666666" />
+              <TextBox Text="{Binding MetricsJson}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" MaxHeight="220" FontFamily="Consolas,Menlo,monospace" FontSize="12" />
+            </StackPanel>
+            <TextBlock Text="All Properties" FontWeight="SemiBold" />
+            <ItemsControl ItemsSource="{Binding AllProperties}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid Margin="0,0,0,6" ColumnDefinitions="180,*">
+                    <TextBlock Text="{Binding Name}" Foreground="#666666" />
+                    <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="Raw JSON" FontWeight="SemiBold" />
+            <TextBox Text="{Binding RawJson}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" MaxHeight="320" FontFamily="Consolas,Menlo,monospace" FontSize="12" />
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

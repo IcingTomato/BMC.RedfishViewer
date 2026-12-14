@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="BMC.RedfishViewer.Mac.Pages.OverviewPage"
+             Loaded="OverviewPage_Loaded">
+  <Grid Margin="24" RowDefinitions="Auto,Auto,*" RowSpacing="12">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel>
+        <TextBlock Text="Overview" FontSize="28" FontWeight="SemiBold" />
+        <TextBlock Text="Key status from the Service Root, computer systems, chassis, and management controllers." TextWrapping="Wrap" Foreground="#666666" Margin="0,5,0,0" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+        <ItemsControl ItemsSource="{Binding PowerActions}" IsVisible="{Binding HasPowerControl}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate><Button Content="{Binding Label}" Tag="{Binding}" Click="PowerResetButton_Click" /></DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button x:Name="RestartBmcButton" Content="Restart BMC" Click="RestartBmcButton_Click" IsVisible="{Binding HasBmcReset}" />
+        <Button Content="Refresh" Command="{Binding RefreshCommand}" />
+        <Button Content="Cancel" Command="{Binding CancelCommand}" />
+        <Button Content="Export Text" Command="{Binding ExportTextCommand}" />
+        <Button Content="Export JSON" Command="{Binding ExportJsonCommand}" />
+      </StackPanel>
+    </Grid>
+    <StackPanel Grid.Row="1">
+      <ProgressBar IsIndeterminate="{Binding IsBusy}" Height="4" />
+      <TextBlock Text="{Binding StatusMessage}" Foreground="#666666" Margin="0,4,0,0" />
+      <TextBlock Text="{Binding ErrorMessage}" Foreground="#C42B1C" TextWrapping="Wrap" />
+      <ItemsControl ItemsSource="{Binding ReadErrors}">
+        <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Foreground="#A15C00" TextWrapping="Wrap" /></DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+    <ScrollViewer Grid.Row="2">
+      <StackPanel Spacing="16">
+        <Border BorderBrush="#DDDDDD" BorderThickness="1" CornerRadius="8" Padding="16" Background="White">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Redfish Service Root" FontSize="20" FontWeight="SemiBold" />
+            <TextBlock Text="Protocol entry point and service capabilities" Foreground="#666666" />
+            <ItemsControl ItemsSource="{Binding RootProperties}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid Width="290" Margin="0,0,12,6" ColumnDefinitions="110,*">
+                    <TextBlock Text="{Binding Name}" Foreground="#666666" />
+                    <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <ItemsControl ItemsSource="{Binding Cards}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Width="430" MinHeight="220" BorderBrush="#DDDDDD" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,16,16" Background="White">
+                <StackPanel Spacing="10">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Kind}" Foreground="#666666" />
+                      <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Border Grid.Column="1" Background="#E3F4E7" CornerRadius="4" Padding="6,2" VerticalAlignment="Top">
+                      <TextBlock Text="{Binding Health}" Foreground="#176B37" FontSize="12" />
+                    </Border>
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Properties}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid Margin="0,0,0,5" ColumnDefinitions="110,*">
+                          <TextBlock Text="{Binding Name}" Foreground="#666666" />
+                          <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Button Content="Open Full Resource" Click="OpenCardResource_Click" HorizontalAlignment="Left" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

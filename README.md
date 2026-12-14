@@ -130,6 +130,22 @@ ClearLog 是**不可撤销的破坏性操作**。执行前建议先导出 JSON �
 - 当前协议适配 MegaRAC SP-X，不代表其他 BMC 厂商也兼容。标准 Redfish 的 `GraphicalConsole` 仅用于能力确认，不提供视频帧。
 - 强制键鼠加密协商暂未实现；遇到此类控制包会显示提示，不会误报键鼠可用。
 
+## macOS（Avalonia，ARM64）
+
+`Mac/` 是独立的 Avalonia 12.2.1 项目，复用 Redfish 客户端、模型和 ViewModel。当前包含连接与主机、整机摘要、日志中心、部件信息、资源浏览器，以及系统电源操作和 `Managers/Self` 的 BMC 重启。WinUI 的 IVTP 原生 KVM 解码链路尚未移植到 macOS，本版本不提供远程 KVM。
+
+```powershell
+dotnet publish Mac/BMC.RedfishViewer.Mac.csproj -c Release -r osx-arm64 --self-contained true `
+  -p:PublishSingleFile=true `
+  -p:EnableCompressionInSingleFile=true `
+  -p:IncludeNativeLibrariesForSelfExtract=true `
+  -p:IncludeAllContentForSelfExtract=true `
+  -p:DebugType=None `
+  -o Mac/publish/osx-arm64
+```
+
+打包结果为 `Mac/publish/BMC.RedfishViewer-macos-arm64.zip`，内含 `BMC Redfish Viewer.app`。应用未签名、未公证，且本仓库的 Windows 构建环境无法执行 macOS 实机运行验证。请在目标 Mac 上验证启动、Gatekeeper 提示和实际 BMC 操作。
+
 ## 从源码构建
 
 需要 .NET SDK 10.0。

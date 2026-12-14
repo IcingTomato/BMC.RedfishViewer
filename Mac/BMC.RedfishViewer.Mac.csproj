@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>1.3.0</Version>
+    <AssemblyName>BMC.RedfishViewer</AssemblyName>
+    <RootNamespace>BMC.RedfishViewer.Mac</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <RuntimeIdentifiers>win-x64;osx-arm64</RuntimeIdentifiers>
+    <DefaultItemExcludes>$(DefaultItemExcludes);artifacts\**;publish\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Models\RedfishModels.cs" Link="Shared\Models\RedfishModels.cs" />
+    <Compile Include="..\Services\AppSession.cs" Link="Shared\Services\AppSession.cs" />
+    <Compile Include="..\Services\CredentialFileReader.cs" Link="Shared\Services\CredentialFileReader.cs" />
+    <Compile Include="..\Services\ExportFormatter.cs" Link="Shared\Services\ExportFormatter.cs" />
+    <Compile Include="..\Services\HostParser.cs" Link="Shared\Services\HostParser.cs" />
+    <Compile Include="..\Services\NavigationService.cs" Link="Shared\Services\NavigationService.cs" />
+    <Compile Include="..\Services\RedfishClient.cs" Link="Shared\Services\RedfishClient.cs" />
+    <Compile Include="..\Services\RedfishJson.cs" Link="Shared\Services\RedfishJson.cs" />
+    <Compile Include="..\Services\RedfishService.cs" Link="Shared\Services\RedfishService.cs" />
+    <Compile Include="..\Services\SettingsService.cs" Link="Shared\Services\SettingsService.cs" />
+    <Compile Include="..\ViewModels\ComponentsViewModel.cs" Link="Shared\ViewModels\ComponentsViewModel.cs" />
+    <Compile Include="..\ViewModels\ConnectionViewModel.cs" Link="Shared\ViewModels\ConnectionViewModel.cs" />
+    <Compile Include="..\ViewModels\LogsViewModel.cs" Link="Shared\ViewModels\LogsViewModel.cs" />
+    <Compile Include="..\ViewModels\OverviewViewModel.cs" Link="Shared\ViewModels\OverviewViewModel.cs" />
+    <Compile Include="..\ViewModels\PageViewModelBase.cs" Link="Shared\ViewModels\PageViewModelBase.cs" />
+    <Compile Include="..\ViewModels\ResourceBrowserViewModel.cs" Link="Shared\ViewModels\ResourceBrowserViewModel.cs" />
+    <Content Include="..\Assets\AppIcon.png" Link="Assets\AppIcon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

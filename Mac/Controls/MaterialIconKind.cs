@@ -1,0 +1,37 @@
+namespace NVL72_RedfishViewer.Controls;
+
+public enum MaterialIconKind
+{
+    Home,
+    Settings,
+    Logs,
+    Components,
+    Search,
+    System,
+    Chassis,
+    Bmc,
+    Cpu,
+    Gpu,
+    Memory,
+    Storage,
+    Network,
+    Pcie,
+    Bios,
+    Fan,
+    Power,
+    Sensor,
+    Firmware,
+    Account,
+    Certificate,
+    Event,
+    Task,
+    Link,
+    Eye,
+    EyeOff,
+    PowerOn,
+    GracefulShutdown,
+    ForceOff,
+    ForceRestart,
+    PowerCycle,
+    Monitor
+}

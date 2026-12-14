@@ -1,0 +1,45 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using NVL72_RedfishViewer.Services;
+using NVL72_RedfishViewer.ViewModels;
+
+namespace BMC.RedfishViewer.Mac.ViewModels;
+
+public sealed partial class MainWindowViewModel : ObservableObject
+{
+    public MainWindowViewModel()
+    {
+        Session = App.Session;
+        Connection = new ConnectionViewModel(Session);
+        Overview = new OverviewViewModel(Session);
+        Logs = new LogsViewModel(Session);
+        Components = new ComponentsViewModel(Session);
+        Resource = new ResourceBrowserViewModel(Session);
+        Session.SelectedHostChanged += Session_SelectedHostChanged;
+        NavigationService.ResourceRequested += NavigationService_ResourceRequested;
+    }
+
+    public AppSession Session { get; }
+    public ConnectionViewModel Connection { get; }
+    public OverviewViewModel Overview { get; }
+    public LogsViewModel Logs { get; }
+    public ComponentsViewModel Components { get; }
+    public ResourceBrowserViewModel Resource { get; }
+
+    [ObservableProperty] public partial int SelectedIndex { get; set; }
+
+    public string CurrentHostName => Session.IsConnected ? Session.CurrentHostName : "No BMC connected";
+
+    private void Session_SelectedHostChanged(object? sender, EventArgs e)
+    {
+        OnPropertyChanged(nameof(CurrentHostName));
+        if (Session.IsConnected)
+            SelectedIndex = 1;
+    }
+
+    private async void NavigationService_ResourceRequested(object? sender, string url)
+    {
+        Resource.CurrentPath = url;
+        SelectedIndex = 4;
+        await Resource.LoadAsync(url);
+    }
+}
