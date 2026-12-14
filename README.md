@@ -146,6 +146,19 @@ dotnet publish Mac/BMC.RedfishViewer.Mac.csproj -c Release -r osx-arm64 --self-c
 
 打包结果为 `Mac/publish/BMC.RedfishViewer-macos-arm64.zip`，内含 `BMC Redfish Viewer.app`。应用未签名、未公证，且本仓库的 Windows 构建环境无法执行 macOS 实机运行验证。请在目标 Mac 上验证启动、Gatekeeper 提示和实际 BMC 操作。
 
+### macOS 提示“已损毁，无法打开”
+
+这通常是未签名包被 Gatekeeper 隔离，不一定是 Mach-O 文件损坏。先核对 ZIP 的 SHA-256 是否为 `991FE15482CAAD51521579051A51BBEB099C8649C9F2720558CC55DEE9F52866`，再仅对该应用执行 ad-hoc 签名并移除隔离属性：
+
+```bash
+APP="/path/to/BMC Redfish Viewer.app"
+codesign --force --deep --sign - "$APP"
+xattr -dr com.apple.quarantine "$APP"
+open "$APP"
+```
+
+将 `/path/to/` 替换为 `.app` 所在目录。不要全局关闭 Gatekeeper；不要使用来源不明的包。若有 Apple Developer ID，可改用正式签名和公证流程。
+
 ## 从源码构建
 
 需要 .NET SDK 10.0。
