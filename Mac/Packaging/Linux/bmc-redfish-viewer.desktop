@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=BMC Redfish Viewer
+Comment=Redfish queries and log management
+Exec=AppRun
+Icon=bmc-redfish-viewer
+Categories=Network;
+Terminal=false
+Keywords=BMC;Redfish;Server;
+X-AppImage-Version=1.3.0

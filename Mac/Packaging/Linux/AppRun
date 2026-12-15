@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+APPDIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+export DOTNET_BUNDLE_EXTRACT_BASE_DIR="${DOTNET_BUNDLE_EXTRACT_BASE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/BMC.RedfishViewer/bundle}"
+
+exec "$APPDIR/usr/bin/BMC.RedfishViewer" "$@"

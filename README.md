@@ -1,6 +1,6 @@
 # BMC Redfish Viewer
 
-一个面向通用 BMC 管理场景的 Windows Redfish 查看器，支持 NVL72 / GB200 / GB300。使用 C# 与 WinUI 3 编写，支持多 BMC 查询、日志分析、GPU 显存指标和完整资源浏览。
+一个面向通用 BMC 管理场景的 Redfish 查看器，支持 NVL72 / GB200 / GB300。Windows 使用 WinUI 3，macOS 和 Linux 使用 Avalonia；支持多 BMC 查询、日志分析、GPU 显存指标和完整资源浏览。
 
 - **下载即用：** [BMC.RedfishViewer v1.3.0](https://github.com/IcingTomato/BMC.RedfishViewer/releases/tag/v1.3.0)
 - **作者：** [Github@IcingTomato](https://github.com/IcingTomato) · [icing.fun](https://icing.fun)
@@ -13,7 +13,7 @@
 - **日志中心**：查询 IPMI SEL、HGX 和其他日志服务，支持时间范围、级别、数量和文本筛选。
 - **部件信息**：浏览 CPU、GPU、内存、存储、网络、PCIe、BIOS、风扇、电源、传感器、固件、账号、证书、事件和任务。
 - **GPU 显存**：单独识别 GPU DRAM，读取并展示 `MemoryMetrics`，不与系统内存混淆。
-- **远程 KVM**：不加载 BMC 网页，直接通过 IVTP 接收 ASPEED 视频，支持 1080p/4K 和断线自动重试，可通过 USB HID 控制操作系统。
+- **远程 KVM（Windows）**：不加载 BMC 网页，直接通过 IVTP 接收 ASPEED 视频，支持 1080p/4K 和断线自动重试，可通过 USB HID 控制操作系统。
 - **电源与 BMC 控制**：开机、正常关机、强制断电、强制重启和电源循环，也可独立重启 BMC 管理控制器，均需二次确认。
 - **资源浏览器**：逐层查看 Redfish 动态 JSON、集合成员、分页、链接和原始 JSON。
 - **导出**：导出 UTF-8 文本和原始 JSON。
@@ -117,7 +117,7 @@ ClearLog 是**不可撤销的破坏性操作**。执行前建议先导出 JSON �
 
 该操作只重启 Self 代表的主 BMC 管理控制器，不重启服务器操作系统。执行前会显示警告和目标地址，确认后仅向同源的 `/redfish/v1/Managers/Self/Actions/Manager.Reset` 发送一次 `POST {"ResetType":"ForceRestart"}`，不自动重试。BMC 重启期间，Redfish、KVM 和电源控制可能暂时不可用，请稍后刷新或重新连接。
 
-## 远程 KVM
+## 远程 KVM（Windows）
 
 在左侧选择“远程 KVM”，应用会使用当前主机的凭据创建 MegaRAC SP-X 会话，获取 `/api/kvm/token`，再直接连接 `/kvm` WebSocket。页面不创建 WebView，也不调用原 BMC HTML5 控制台。
 
@@ -132,7 +132,7 @@ ClearLog 是**不可撤销的破坏性操作**。执行前建议先导出 JSON �
 
 ## macOS（Avalonia，ARM64）
 
-`Mac/` 是独立的 Avalonia 12.2.1 项目，复用 Redfish 客户端、模型和 ViewModel。当前包含连接与主机、整机摘要、日志中心、部件信息、资源浏览器，以及系统电源操作和 `Managers/Self` 的 BMC 重启。WinUI 的 IVTP 原生 KVM 解码链路尚未移植到 macOS，本版本不提供远程 KVM。
+`Mac/` 是独立的 Avalonia 12.2.1 项目，复用 Redfish 客户端、模型和 ViewModel，可构建 macOS 和 Linux 版本。当前包含连接与主机、整机摘要、日志中心、部件信息、资源浏览器，以及系统电源操作和 `Managers/Self` 的 BMC 重启。WinUI 的 IVTP 原生 KVM 解码链路尚未移植到 Avalonia 版本，macOS 和 Linux 版本均不提供远程 KVM。
 
 ```powershell
 dotnet publish Mac/BMC.RedfishViewer.Mac.csproj -c Release -r osx-arm64 --self-contained true `
@@ -158,6 +158,35 @@ open "$APP"
 ```
 
 将 `/path/to/` 替换为 `.app` 所在目录。不要全局关闭 Gatekeeper；不要使用来源不明的包。若有 Apple Developer ID，可改用正式签名和公证流程。
+
+## Linux（Avalonia，x86_64 AppImage）
+
+**下载：** [BMC.RedfishViewer-x86_64.AppImage](https://github.com/IcingTomato/BMC.RedfishViewer/releases/download/v1.3.0/BMC.RedfishViewer-x86_64.AppImage)
+
+SHA-256：`f0a96e34900fb46ea621ceffba7da8521f6448f4e76044c069a907487cb63df5`
+
+本地构建输出为 `Mac/publish/linux-x64/BMC.RedfishViewer-x86_64.AppImage`。应用及 .NET 运行时均包含在包内，不需要另装 .NET。功能与 Avalonia macOS 版本一致，不提供原生 KVM。
+
+目标环境为使用 glibc 的 x86_64 Linux 桌面，支持 X11；Wayland 会话可通过 XWayland 运行。系统需提供常规 X11、字体配置和图形驱动库，AppImage 不包含操作系统图形驱动。已在 Ubuntu 18.04 x86_64 的 X11 环境中验证启动、实际 BMC 连接及 HGX 日志读取。
+
+```bash
+chmod +x BMC.RedfishViewer-x86_64.AppImage
+./BMC.RedfishViewer-x86_64.AppImage
+```
+
+如果系统没有可用的 FUSE，可直接使用内置的解包运行方式，无需安装 FUSE：
+
+```bash
+./BMC.RedfishViewer-x86_64.AppImage --appimage-extract-and-run
+```
+
+需要 .NET SDK 10.0 和 AppImage 打包工具。在 Linux 上，将 `appimagetool` 放入 `PATH`，或通过 `APPIMAGETOOL` 指定其路径；也支持使用 `mksquashfs` 配合自动下载的官方 Type 2 runtime：
+
+```bash
+bash Mac/Packaging/Linux/build-appimage.sh
+```
+
+Windows Git Bash 构建可通过 `GENSQUASHFS` 指定 squashfs-tools-ng 的 `gensquashfs.exe`。打包脚本仅操作 `Mac/publish/linux-x64/` 下的构建产物。
 
 ## 从源码构建
 

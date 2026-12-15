@@ -1,0 +1,15 @@
+file /AppRun 0755 0 0 AppRun
+file /.DirIcon 0644 0 0 .DirIcon
+file /bmc-redfish-viewer.desktop 0644 0 0 bmc-redfish-viewer.desktop
+file /bmc-redfish-viewer.png 0644 0 0 bmc-redfish-viewer.png
+dir /usr 0755 0 0
+dir /usr/bin 0755 0 0
+file /usr/bin/BMC.RedfishViewer 0755 0 0 usr/bin/BMC.RedfishViewer
+dir /usr/share 0755 0 0
+dir /usr/share/applications 0755 0 0
+file /usr/share/applications/bmc-redfish-viewer.desktop 0644 0 0 usr/share/applications/bmc-redfish-viewer.desktop
+dir /usr/share/icons 0755 0 0
+dir /usr/share/icons/hicolor 0755 0 0
+dir /usr/share/icons/hicolor/256x256 0755 0 0
+dir /usr/share/icons/hicolor/256x256/apps 0755 0 0
+file /usr/share/icons/hicolor/256x256/apps/bmc-redfish-viewer.png 0644 0 0 usr/share/icons/hicolor/256x256/apps/bmc-redfish-viewer.png
