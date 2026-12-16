@@ -1,8 +1,8 @@
 # BMC Redfish Viewer
 
-一个面向通用 BMC 管理场景的 Redfish 查看器，支持 NVL72 / GB200 / GB300。Windows 使用 WinUI 3，macOS 和 Linux 使用 Avalonia；支持多 BMC 查询、日志分析、GPU 显存指标和完整资源浏览。
+一个面向通用 BMC 管理场景的 Redfish 查看器，支持 NVL72 / GB200 / GB300。Windows 同时提供 WinUI 3 与 Avalonia 版本，macOS 和 Linux 使用 Avalonia；支持多 BMC 查询、日志分析、GPU 显存指标和完整资源浏览。
 
-- **下载即用：** [BMC.RedfishViewer v1.3.0](https://github.com/IcingTomato/BMC.RedfishViewer/releases/tag/v1.3.0)
+- **下载即用：** [Windows Avalonia v1.4.0](https://github.com/IcingTomato/BMC.RedfishViewer/releases/tag/v1.4.0) · [WinUI / macOS / Linux v1.3.0](https://github.com/IcingTomato/BMC.RedfishViewer/releases/tag/v1.3.0)
 - **作者：** [Github@IcingTomato](https://github.com/IcingTomato) · [icing.fun](https://icing.fun)
 - **许可证：** [MIT License](LICENSE)
 
@@ -119,10 +119,10 @@ ClearLog 是**不可撤销的破坏性操作**。执行前建议先导出 JSON �
 
 ## 远程 KVM（Windows）
 
-在左侧选择“远程 KVM”，应用会使用当前主机的凭据创建 MegaRAC SP-X 会话，获取 `/api/kvm/token`，再直接连接 `/kvm` WebSocket。页面不创建 WebView，也不调用原 BMC HTML5 控制台。
+在 Windows 版本中打开“远程 KVM”（WinUI）或“Native KVM”（Avalonia），应用会使用当前主机的凭据创建 MegaRAC SP-X 会话，获取 `/api/kvm/token`，再直接连接 `/kvm` WebSocket。页面不创建 WebView，也不调用原 BMC HTML5 控制台。
 
 - C# 客户端负责 HTTP 会话、IVTP 验证、连续包解析、视频分片重组、保活和 USB HID 输入。
-- 原生 Go 解码模块将 ASPEED VQ/JPEG/RC4 视频流转换为 BGRA 帧，由 WinUI 直接显示，支持最高 4096×4096 分辨率。
+- 原生 Go 解码模块将 ASPEED VQ/JPEG/RC4 视频流转换为 BGRA 帧，由 WinUI 或 Windows Avalonia 直接显示，支持最高 4096×4096 分辨率。
 - 键盘使用 US HID 用法码，鼠标使用绝对坐标；远程输入会直接控制操作系统，请确认当前主机和操作内容。
 - 自签名证书和自定义 CA 设置与 Redfish 连接共用；HTTP 连接不会被加密。
 - 点击“重新连接”会停止当前会话并重新登录；离开页面会关闭视频连接并尝试注销 HTTP 会话。
@@ -130,9 +130,35 @@ ClearLog 是**不可撤销的破坏性操作**。执行前建议先导出 JSON �
 - 当前协议适配 MegaRAC SP-X，不代表其他 BMC 厂商也兼容。标准 Redfish 的 `GraphicalConsole` 仅用于能力确认，不提供视频帧。
 - 强制键鼠加密协商暂未实现；遇到此类控制包会显示提示，不会误报键鼠可用。
 
+## Windows（Avalonia，x64）
+
+**下载：** [BMC.RedfishViewer-Avalonia-win-x64.exe](https://github.com/IcingTomato/BMC.RedfishViewer/releases/download/v1.4.0/BMC.RedfishViewer-Avalonia-win-x64.exe)
+
+SHA-256：`42bfe3777254c45882794718b80a43bcc337069e22c5dfb9551825197c07e929`
+
+适用于 Windows 10 1809 x64 或更高版本。单文件已包含 .NET、Avalonia 和原生 KVM 解码器，无需安装 Visual Studio、.NET、Go、Python、浏览器、Windows App SDK 或 WebView2。
+
+除 Redfish 查询、日志、部件和资源浏览外，此版本还提供 **Native KVM**：直接通过 IVTP 接收 ASPEED 视频，并通过 USB HID 发送键鼠输入，不加载 BMC 网页。协议适配 MegaRAC SP-X；遇到其他 KVM 会话时会等待权限协商，只有只读权限时不会发送键鼠。
+
+![Windows Avalonia 原生 KVM](docs/images/avalonia-kvm-windows.png)
+
+从源码构建 Windows Avalonia 单文件：
+
+```powershell
+dotnet publish Mac/BMC.RedfishViewer.Mac.csproj -c Release -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true `
+  -p:EnableCompressionInSingleFile=true `
+  -p:IncludeNativeLibrariesForSelfExtract=true `
+  -p:IncludeAllContentForSelfExtract=true `
+  -p:DebugType=None `
+  -o Mac/publish/win-x64
+```
+
+输出为 `Mac/publish/win-x64/BMC.RedfishViewer.exe`，发布文件名为 `BMC.RedfishViewer-Avalonia-win-x64.exe`。
+
 ## macOS（Avalonia，ARM64）
 
-`Mac/` 是独立的 Avalonia 12.2.1 项目，复用 Redfish 客户端、模型和 ViewModel，可构建 macOS 和 Linux 版本。当前包含连接与主机、整机摘要、日志中心、部件信息、资源浏览器，以及系统电源操作和 `Managers/Self` 的 BMC 重启。WinUI 的 IVTP 原生 KVM 解码链路尚未移植到 Avalonia 版本，macOS 和 Linux 版本均不提供远程 KVM。
+`Mac/` 是独立的 Avalonia 12.2.1 项目，复用 Redfish 客户端、模型和 ViewModel，可构建 Windows、macOS 和 Linux 版本。当前包含连接与主机、整机摘要、日志中心、部件信息、资源浏览器，以及系统电源操作和 `Managers/Self` 的 BMC 重启。WinUI 的 IVTP 原生 KVM 解码链路已接入 Windows Avalonia；macOS 和 Linux 版本仍不提供远程 KVM。
 
 ```powershell
 dotnet publish Mac/BMC.RedfishViewer.Mac.csproj -c Release -r osx-arm64 --self-contained true `

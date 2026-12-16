@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="BMC.RedfishViewer.Mac.Pages.KvmPage"
+             Loaded="KvmPage_Loaded"
+             Unloaded="KvmPage_Unloaded">
+  <Grid RowDefinitions="Auto,Auto,*">
+    <Grid Margin="24,20,24,12" ColumnDefinitions="*,Auto">
+      <StackPanel>
+        <TextBlock Text="Native KVM" FontSize="28" FontWeight="SemiBold" />
+        <TextBlock Text="No BMC web page is loaded. Video is received directly over IVTP, with USB HID keyboard and mouse input." TextWrapping="Wrap" Foreground="#666666" Margin="0,5,0,0" />
+      </StackPanel>
+      <Button Grid.Column="1" Content="Reconnect" Click="ReconnectButton_Click" VerticalAlignment="Top" />
+    </Grid>
+    <Border Grid.Row="1" Padding="24,0" BorderBrush="#DDDDDD" BorderThickness="0,0,0,1">
+      <TextBlock x:Name="StatusText" Text="Initializing native KVM…" Foreground="#666666" TextWrapping="Wrap" Margin="0,0,0,10" />
+    </Border>
+    <Grid Grid.Row="2" Background="Black">
+      <Button x:Name="ConsoleArea"
+              AutomationProperties.AutomationId="ConsoleArea"
+              AutomationProperties.Name="Native KVM display"
+              HorizontalContentAlignment="Stretch"
+              VerticalContentAlignment="Stretch"
+              BorderThickness="0"
+              Padding="0"
+              Background="Black"
+              Focusable="True"
+              GotFocus="ConsoleArea_GotFocus"
+              LostFocus="ConsoleArea_LostFocus"
+              KeyDown="ConsoleArea_KeyDown"
+              KeyUp="ConsoleArea_KeyUp"
+              PointerPressed="ConsoleArea_PointerPressed"
+              PointerMoved="ConsoleArea_PointerMoved"
+              PointerReleased="ConsoleArea_PointerReleased"
+              PointerCaptureLost="ConsoleArea_PointerCaptureLost"
+              PointerWheelChanged="ConsoleArea_PointerWheelChanged">
+        <Image x:Name="VideoImage" Stretch="Uniform" IsHitTestVisible="False" />
+      </Button>
+      <TextBlock x:Name="PlaceholderText" Text="Waiting for native video frames…" Foreground="#AAAAAA" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+    </Grid>
+  </Grid>
+</UserControl>

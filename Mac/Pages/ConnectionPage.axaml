@@ -7,7 +7,7 @@
       <TextBlock Text="Connect to one or more BMCs using IPs, hostnames, IPv4/IPv6 ranges, or CIDR. Queries are read-only by default; clearing logs requires confirmation." TextWrapping="Wrap" Foreground="#666666" Margin="0,5,0,0" />
     </StackPanel>
     <Grid Grid.Row="1" ColumnDefinitions="2*,3*" ColumnSpacing="20">
-      <ScrollViewer>
+      <ScrollViewer Padding="0,0,18,0">
         <StackPanel Spacing="12">
           <TextBlock Text="New Connection" FontSize="20" FontWeight="SemiBold" />
           <TextBlock Text="BMC addresses (leave blank to use all IPs from the credential file)" TextWrapping="Wrap" />

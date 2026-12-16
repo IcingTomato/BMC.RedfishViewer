@@ -23,6 +23,7 @@
     <TabControl Grid.Row="1" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}">
       <TabItem Header="Connection &amp; Hosts"><pages:ConnectionPage DataContext="{Binding Connection}" /></TabItem>
       <TabItem Header="Overview"><pages:OverviewPage DataContext="{Binding Overview}" /></TabItem>
+      <TabItem Header="Native KVM" IsVisible="{Binding IsKvmSupported}"><pages:KvmPage /></TabItem>
       <TabItem Header="Log Center"><pages:LogsPage DataContext="{Binding Logs}" /></TabItem>
       <TabItem Header="Components"><pages:ComponentsPage DataContext="{Binding Components}" /></TabItem>
       <TabItem Header="Resource Browser"><pages:ResourceBrowserPage DataContext="{Binding Resource}" /></TabItem>

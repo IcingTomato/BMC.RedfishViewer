@@ -24,6 +24,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public LogsViewModel Logs { get; }
     public ComponentsViewModel Components { get; }
     public ResourceBrowserViewModel Resource { get; }
+    public bool IsKvmSupported => OperatingSystem.IsWindows() && File.Exists(Path.Combine(AppContext.BaseDirectory, "Native", "KvmCodec.exe"));
 
     [ObservableProperty] public partial int SelectedIndex { get; set; }
 
@@ -39,7 +40,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private async void NavigationService_ResourceRequested(object? sender, string url)
     {
         Resource.CurrentPath = url;
-        SelectedIndex = 4;
+        SelectedIndex = 5;
         await Resource.LoadAsync(url);
     }
 }

@@ -2,12 +2,13 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
     <AssemblyName>BMC.RedfishViewer</AssemblyName>
     <RootNamespace>BMC.RedfishViewer.Mac</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationIcon Condition="'$(RuntimeIdentifier)' == 'win-x64' and Exists('..\Assets\AppIcon.ico')">..\Assets\AppIcon.ico</ApplicationIcon>
     <RuntimeIdentifiers>win-x64;osx-arm64;linux-x64</RuntimeIdentifiers>
     <DefaultItemExcludes>$(DefaultItemExcludes);artifacts\**;publish\**</DefaultItemExcludes>
   </PropertyGroup>
@@ -29,6 +30,9 @@
     <Compile Include="..\Services\RedfishJson.cs" Link="Shared\Services\RedfishJson.cs" />
     <Compile Include="..\Services\RedfishService.cs" Link="Shared\Services\RedfishService.cs" />
     <Compile Include="..\Services\SettingsService.cs" Link="Shared\Services\SettingsService.cs" />
+    <Compile Include="..\Services\Kvm\NativeKvmClient.cs" Link="Shared\Services\Kvm\NativeKvmClient.cs" />
+    <Compile Include="..\Services\Kvm\NativeKvmCodec.cs" Link="Shared\Services\Kvm\NativeKvmCodec.cs" />
+    <Compile Include="..\Services\Kvm\NativeKvmInput.cs" Link="Shared\Services\Kvm\NativeKvmInput.cs" />
     <Compile Include="..\ViewModels\ComponentsViewModel.cs" Link="Shared\ViewModels\ComponentsViewModel.cs" />
     <Compile Include="..\ViewModels\ConnectionViewModel.cs" Link="Shared\ViewModels\ConnectionViewModel.cs" />
     <Compile Include="..\ViewModels\LogsViewModel.cs" Link="Shared\ViewModels\LogsViewModel.cs" />
@@ -36,5 +40,12 @@
     <Compile Include="..\ViewModels\PageViewModelBase.cs" Link="Shared\ViewModels\PageViewModelBase.cs" />
     <Compile Include="..\ViewModels\ResourceBrowserViewModel.cs" Link="Shared\ViewModels\ResourceBrowserViewModel.cs" />
     <Content Include="..\Assets\AppIcon.png" Link="Assets\AppIcon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'win-x64'">
+    <Content Include="..\Assets\AppIcon.ico" Link="Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\Native\KvmCodec.exe" Link="Native\KvmCodec.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\Native\KvmCodec\LICENSE.txt" Link="Native\KvmCodec\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\Services\Kvm\LICENSE.txt" Link="Native\KvmProtocol.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

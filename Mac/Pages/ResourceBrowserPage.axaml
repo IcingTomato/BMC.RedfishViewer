@@ -47,7 +47,7 @@
             <TextBlock Text="Resource Links" FontWeight="SemiBold" />
             <TextBlock Text="Select a link to browse deeper. Only ClearLog can be executed after confirmation; other actions are never executed." TextWrapping="Wrap" Foreground="#666666" />
           </StackPanel>
-          <ListBox Grid.Row="1" ItemsSource="{Binding Links}" SelectionChanged="ResourceList_SelectionChanged">
+          <ListBox x:Name="ResourceList" Grid.Row="1" ItemsSource="{Binding Links}" SelectedItem="{Binding SelectedLink, Mode=TwoWay}" SelectionChanged="ResourceList_SelectionChanged">
             <ListBox.ItemTemplate>
               <DataTemplate>
                 <StackPanel Margin="4" Spacing="3">

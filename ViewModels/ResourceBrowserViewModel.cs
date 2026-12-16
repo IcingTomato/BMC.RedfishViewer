@@ -23,7 +23,8 @@ public sealed partial class ResourceBrowserViewModel : PageViewModelBase
 
     public AppSession Session { get; }
     public ObservableCollection<PropertyRow> Properties { get; } = [];
-    public ObservableCollection<ResourceLink> Links { get; } = [];
+    [ObservableProperty] public partial ObservableCollection<ResourceLink> Links { get; set; } = [];
+    [ObservableProperty] public partial ResourceLink? SelectedLink { get; set; }
 
     [ObservableProperty] public partial string CurrentPath { get; set; }
     [ObservableProperty] public partial string ResourceTitle { get; set; } = "Redfish Resource";
@@ -125,7 +126,7 @@ public sealed partial class ResourceBrowserViewModel : PageViewModelBase
     private void BuildView(RedfishResource resource)
     {
         Properties.Clear();
-        Links.Clear();
+        var links = new List<ResourceLink>();
         HasClearLogAction = false;
         ClearLogTarget = "";
         if (resource.Data is JsonObject obj)
@@ -138,12 +139,12 @@ public sealed partial class ResourceBrowserViewModel : PageViewModelBase
                         continue;
                     var url = RedfishJson.GetString(member, "@odata.id") ?? "";
                     if (url.Length > 0)
-                        Links.Add(new ResourceLink(RedfishJson.ResourceName(member, url), url, $"Member {index + 1}"));
+                        links.Add(new ResourceLink(RedfishJson.ResourceName(member, url), url, $"Member {index + 1}"));
                 }
             }
             var next = RedfishJson.GetString(obj, "Members@odata.nextLink") ?? "";
             if (next.Length > 0)
-                Links.Add(new ResourceLink("Next Page", next, "Members@odata.nextLink"));
+                links.Add(new ResourceLink("Next Page", next, "Members@odata.nextLink"));
             foreach (var pair in obj)
             {
                 if (pair.Key is "Members" or "Members@odata.nextLink" or "@odata.context" or "@odata.etag")
@@ -163,14 +164,14 @@ public sealed partial class ResourceBrowserViewModel : PageViewModelBase
                         var info = RedfishJson.GetProperty(action.Value, "@Redfish.ActionInfo");
                         var infoLink = info is JsonObject ? RedfishJson.GetString(info, "@odata.id") ?? "" : info is JsonValue ? RedfishJson.ScalarText(info) : "";
                         if (infoLink.Length > 0)
-                            Links.Add(new ResourceLink($"{action.Key} Parameter Info", infoLink, "ActionInfo"));
+                            links.Add(new ResourceLink($"{action.Key} Parameter Info", infoLink, "ActionInfo"));
                     }
                     continue;
                 }
                 var link = RedfishJson.GetString(pair.Value, "@odata.id") ?? "";
                 if (link.Length > 0)
                 {
-                    Links.Add(new ResourceLink(RedfishJson.Translated(pair.Key), link, RedfishJson.ResourceName(pair.Value, link)));
+                    links.Add(new ResourceLink(RedfishJson.Translated(pair.Key), link, RedfishJson.ResourceName(pair.Value, link)));
                     if (pair.Value is JsonObject linkObject)
                     {
                         var remaining = new JsonObject(linkObject.Where(child => child.Key != "@odata.id").Select(child => new KeyValuePair<string, JsonNode?>(child.Key, child.Value?.DeepClone())));
@@ -196,5 +197,7 @@ public sealed partial class ResourceBrowserViewModel : PageViewModelBase
         {
             Properties.Add(new PropertyRow("No parsable body", resource.ContentType));
         }
+        Links = new ObservableCollection<ResourceLink>(links);
+        SelectedLink = null;
     }
 }

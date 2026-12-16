@@ -20,10 +20,17 @@ public partial class ResourceBrowserPage : UserControl
             return;
         _loaded = true;
         await ViewModel.LoadAsync(ViewModel.CurrentPath);
+        ResourceList.SelectedItem = null;
     }
 
     private async void ResourceList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
+        e.Handled = true;
+        if (sender is ListBox busyList && ViewModel.IsBusy)
+        {
+            busyList.SelectedItem = null;
+            return;
+        }
         if (_navigating || sender is not ListBox { SelectedItem: ResourceLink link })
             return;
         _navigating = true;
@@ -33,6 +40,8 @@ public partial class ResourceBrowserPage : UserControl
         }
         finally
         {
+            if (sender is ListBox list)
+                list.SelectedItem = null;
             _navigating = false;
         }
     }

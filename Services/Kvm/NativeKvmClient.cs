@@ -28,7 +28,9 @@ public sealed class NativeKvmClient : IAsyncDisposable
     private string? _csrf;
     private bool _validated;
     private bool _failed;
+    private int _disconnectStarted;
     private bool _videoStarted;
+    private bool _inputAllowed = true;
     private uint _inputSequence;
 
     public NativeKvmClient(RedfishClient client, NativeKvmCodec codec)
@@ -53,7 +55,7 @@ public sealed class NativeKvmClient : IAsyncDisposable
                     if (attempt > 1)
                         StateChanged?.Invoke(this, $"Reconnecting ({attempt}/{maxAttempts})…");
                     using var handshakeTimeout = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
-                    handshakeTimeout.CancelAfter(TimeSpan.FromSeconds(Math.Max(15, _client.Settings.TimeoutSeconds)));
+                    handshakeTimeout.CancelAfter(TimeSpan.FromSeconds(Math.Max(45, _client.Settings.TimeoutSeconds)));
                     await ConnectAsync(handshakeTimeout.Token);
                     using var keepAlive = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
                     var keepAliveTask = KeepAliveAsync(keepAlive.Token);
@@ -83,7 +85,7 @@ public sealed class NativeKvmClient : IAsyncDisposable
         }
         finally
         {
-            await DisconnectAsync();
+            await DisconnectOnceAsync();
         }
     }
 
@@ -169,6 +171,11 @@ public sealed class NativeKvmClient : IAsyncDisposable
         while (true)
         {
             var packet = await ReceivePacketAsync(cancellationToken);
+            if (packet.Type == 32)
+            {
+                HandleSharingPacket(packet);
+                continue;
+            }
             if (packet.Type == 19)
             {
                 if (packet.Payload.Length == 0 || packet.Payload[0] != 1)
@@ -228,9 +235,44 @@ public sealed class NativeKvmClient : IAsyncDisposable
                 case 12 or 13 or 14 or 15:
                     StateChanged?.Invoke(this, $"Received keyboard/mouse encryption control packet: type {packet.Type}, status {packet.Status}");
                     break;
+                case 32 or 50:
+                    HandleSharingPacket(packet);
+                    break;
+                case 57:
+                    await SendPacketAsync(57, null, 0, cancellationToken);
+                    break;
+                case 39:
+                    await SendPacketAsync(11, null, 1, cancellationToken);
+                    break;
                 case 8:
                     throw new InvalidDataException($"BMC closed the KVM session with status {packet.Status}");
             }
+        }
+    }
+
+    private void HandleSharingPacket(IvtpPacket packet)
+    {
+        var step = packet.Status & 0xFF;
+        var answer = (packet.Status >> 8) & 0xFF;
+        switch (step)
+        {
+            case 1:
+                StateChanged?.Invoke(this, "Another client is requesting KVM control");
+                break;
+            case 2:
+                StateChanged?.Invoke(this, "Another KVM session holds control. Waiting for permission…");
+                break;
+            case 4 when answer is 1 or 8:
+                throw new InvalidDataException("KVM access was denied by the current session. Close the other viewer and try again.");
+            case 4 when answer is 2 or 6:
+                _inputAllowed = false;
+                StateChanged?.Invoke(this, "KVM view-only access granted. Keyboard and mouse are disabled; close the other session to request control.");
+                break;
+            case 4 when answer is 0 or 3:
+            case 6 when answer == 0:
+                _inputAllowed = true;
+                StateChanged?.Invoke(this, "KVM control granted");
+                break;
         }
     }
 
@@ -239,7 +281,7 @@ public sealed class NativeKvmClient : IAsyncDisposable
         var body = new byte[438];
         PutFixed(body, 1, 129, token);
         PutFixed(body, 130, 65, clientIp);
-        PutFixed(body, 195, 129, _client.Settings.UserName);
+        PutFixed(body, 195, 129, "domain/username");
         PutFixed(body, 324, 49, "00-00-00-00-00-00");
         PutFixed(body, 373, 65, serverIp);
         return body;
@@ -358,7 +400,7 @@ public sealed class NativeKvmClient : IAsyncDisposable
 
     public async Task SendKeyAsync(VirtualKey key, bool down, CancellationToken cancellationToken = default)
     {
-        if (!_validated)
+        if (!_validated || !_inputAllowed)
             return;
         var usb = _input.SetKey(key, down);
         var payload = _input.BuildKeyboardReport(usb, _inputSequence++);
@@ -367,7 +409,7 @@ public sealed class NativeKvmClient : IAsyncDisposable
 
     public async Task SendMouseAsync(byte buttons, ushort x, ushort y, sbyte wheel, CancellationToken cancellationToken = default)
     {
-        if (!_validated)
+        if (!_validated || !_inputAllowed)
             return;
         var payload = _input.BuildMouseReport(buttons, x, y, wheel, _inputSequence++);
         await SendMessageAsync(payload, WebSocketMessageType.Binary, cancellationToken);
@@ -408,10 +450,18 @@ public sealed class NativeKvmClient : IAsyncDisposable
         return customChain.Build(copy);
     }
 
+    private async Task DisconnectOnceAsync()
+    {
+        if (Interlocked.Exchange(ref _disconnectStarted, 1) != 0)
+            return;
+        await DisconnectAsync();
+    }
+
     private async Task DisconnectAsync()
     {
         _validated = false;
         _videoStarted = false;
+        _inputAllowed = true;
         _input.Reset();
         _incoming.SetLength(0);
         _incomingOffset = 0;
@@ -454,6 +504,13 @@ public sealed class NativeKvmClient : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        try
+        {
+            await DisconnectOnceAsync();
+        }
+        catch (Exception)
+        {
+        }
         if (_lifetime is not null)
             await _lifetime.CancelAsync();
         if (_socket is not null && _socket.State == WebSocketState.Open)
