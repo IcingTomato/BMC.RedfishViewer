@@ -30,11 +30,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public string CurrentHostName => Session.IsConnected ? Session.CurrentHostName : "No BMC connected";
 
-    private void Session_SelectedHostChanged(object? sender, EventArgs e)
+    private async void Session_SelectedHostChanged(object? sender, EventArgs e)
     {
         OnPropertyChanged(nameof(CurrentHostName));
-        if (Session.IsConnected)
-            SelectedIndex = 1;
+        if (!Session.IsConnected)
+            return;
+        SelectedIndex = 1;
+        Overview.HasPowerControl = false;
+        Overview.HasBmcReset = false;
+        await Overview.LoadAsync(true);
     }
 
     private async void NavigationService_ResourceRequested(object? sender, string url)

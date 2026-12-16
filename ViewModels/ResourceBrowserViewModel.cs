@@ -38,6 +38,26 @@ public sealed partial class ResourceBrowserViewModel : PageViewModelBase
 
     public bool CanGoBack => _history.Count > 0;
 
+    public void ResetForHostChange()
+    {
+        _history.Clear();
+        _resource = null;
+        _host = "";
+        CurrentPath = "/redfish/v1/";
+        ResourceUrl = "";
+        ResourceTitle = "Redfish Resource";
+        RawJson = "";
+        HttpStatus = "";
+        AllowMethods = "";
+        HasResource = false;
+        HasClearLogAction = false;
+        ClearLogTarget = "";
+        Properties.Clear();
+        Links = [];
+        SelectedLink = null;
+        OnPropertyChanged(nameof(CanGoBack));
+    }
+
     public async Task LoadAsync(string path, bool addHistory = true)
     {
         var previousUrl = _resource?.Url;

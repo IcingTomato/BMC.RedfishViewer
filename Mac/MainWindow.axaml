@@ -14,9 +14,22 @@
           <TextBlock Text="BMC Redfish Viewer" FontSize="22" FontWeight="SemiBold" />
           <TextBlock Text="Redfish queries and log management" Foreground="#666666" Margin="0,3,0,0" />
         </StackPanel>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center" HorizontalAlignment="Right">
           <Button Content="Credits" Click="CreditsButton_Click" />
-          <TextBlock Text="{Binding CurrentHostName}" VerticalAlignment="Center" Foreground="#176B37" />
+          <ComboBox x:Name="HostSelectorComboBox"
+                    AutomationProperties.AutomationId="HostSelectorComboBox"
+                    AutomationProperties.Name="Current BMC host"
+                    ItemsSource="{Binding Session.Hosts}"
+                    SelectedItem="{Binding Session.SelectedHost}"
+                    SelectionChanged="HostSelectorComboBox_SelectionChanged"
+                    Width="200">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding Host}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBlock Text="{Binding CurrentHostName}" IsVisible="{Binding !Session.IsConnected}" VerticalAlignment="Center" Foreground="#176B37" />
         </StackPanel>
       </Grid>
     </Border>

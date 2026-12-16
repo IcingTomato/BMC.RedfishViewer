@@ -8,6 +8,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using BMC.RedfishViewer.Mac.Kvm;
+using NVL72_RedfishViewer.Services;
 using NVL72_RedfishViewer.Services.Kvm;
 using Windows.System;
 
@@ -26,6 +27,7 @@ public partial class KvmPage : UserControl
     private WriteableBitmap? _bitmap;
     private NativeVideoFrame? _pendingFrame;
     private bool _loaded;
+    private HostSession? _loadedHost;
     private bool _closing;
     private int _renderScheduled;
     private int _frameWidth;
@@ -58,9 +60,10 @@ public partial class KvmPage : UserControl
         await _lifetimeLock.WaitAsync();
         try
         {
-            if (_loaded)
+            if (_loaded && ReferenceEquals(_loadedHost, App.Session.SelectedHost))
                 return;
             _loaded = true;
+            _loadedHost = App.Session.SelectedHost;
             await StopClientCoreAsync();
             _closing = false;
             StatusText.Text = "Initializing native KVM…";

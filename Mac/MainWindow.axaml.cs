@@ -3,6 +3,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using BMC.RedfishViewer.Mac.ViewModels;
 using BMC.RedfishViewer.Mac.Pages;
+using NVL72_RedfishViewer.Services;
 
 namespace BMC.RedfishViewer.Mac;
 
@@ -15,6 +16,12 @@ public partial class MainWindow : Window
         var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.png");
         if (File.Exists(iconPath))
             Icon = new WindowIcon(new Bitmap(iconPath));
+    }
+
+    private void HostSelectorComboBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (HostSelectorComboBox.SelectedItem is HostSession host)
+            App.Session.SelectedHost = host;
     }
 
     private async void CreditsButton_Click(object? sender, RoutedEventArgs e)

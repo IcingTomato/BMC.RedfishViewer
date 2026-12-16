@@ -2,7 +2,7 @@
 
 一个面向通用 BMC 管理场景的 Redfish 查看器，支持 NVL72 / GB200 / GB300。Windows 同时提供 WinUI 3 与 Avalonia 版本，macOS 和 Linux 使用 Avalonia；支持多 BMC 查询、日志分析、GPU 显存指标和完整资源浏览。
 
-- **下载即用：** [Windows Avalonia v1.4.0](https://github.com/IcingTomato/BMC.RedfishViewer/releases/tag/v1.4.0) · [WinUI / macOS / Linux v1.3.0](https://github.com/IcingTomato/BMC.RedfishViewer/releases/tag/v1.3.0)
+- **下载即用：** [Windows Avalonia v1.4.1](https://github.com/IcingTomato/BMC.RedfishViewer/releases/tag/v1.4.1) · [WinUI / macOS / Linux v1.3.0](https://github.com/IcingTomato/BMC.RedfishViewer/releases/tag/v1.3.0)
 - **作者：** [Github@IcingTomato](https://github.com/IcingTomato) · [icing.fun](https://icing.fun)
 - **许可证：** [MIT License](LICENSE)
 
@@ -132,11 +132,13 @@ ClearLog 是**不可撤销的破坏性操作**。执行前建议先导出 JSON �
 
 ## Windows（Avalonia，x64）
 
-**下载：** [BMC.RedfishViewer-Avalonia-win-x64.exe](https://github.com/IcingTomato/BMC.RedfishViewer/releases/download/v1.4.0/BMC.RedfishViewer-Avalonia-win-x64.exe)
+**下载：** [BMC.RedfishViewer-Avalonia-win-x64.exe](https://github.com/IcingTomato/BMC.RedfishViewer/releases/download/v1.4.1/BMC.RedfishViewer-Avalonia-win-x64.exe)
 
-SHA-256：`42bfe3777254c45882794718b80a43bcc337069e22c5dfb9551825197c07e929`
+SHA-256：`1d63cc88bedeecfef4b938573f750f83d88062c1f9406e7299bf5ec16e859c48`
 
 适用于 Windows 10 1809 x64 或更高版本。单文件已包含 .NET、Avalonia 和原生 KVM 解码器，无需安装 Visual Studio、.NET、Go、Python、浏览器、Windows App SDK 或 WebView2。
+
+多 IP 连接后，可通过顶部下拉框选择主机；切换时会刷新整机摘要，并在打开日志、部件和资源页面时读取新主机数据，KVM 也会使用当前选中的主机。
 
 除 Redfish 查询、日志、部件和资源浏览外，此版本还提供 **Native KVM**：直接通过 IVTP 接收 ASPEED 视频，并通过 USB HID 发送键鼠输入，不加载 BMC 网页。协议适配 MegaRAC SP-X；遇到其他 KVM 会话时会等待权限协商，只有只读权限时不会发送键鼠。
 

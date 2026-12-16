@@ -64,6 +64,20 @@ public sealed partial class LogsViewModel : PageViewModelBase
         }
     }
 
+    public void ResetForHostChange()
+    {
+        _lastResult = new([], []);
+        _host = "";
+        LogServices.Clear();
+        Records.Clear();
+        ReadErrors.Clear();
+        SelectedService = null;
+        SelectedRecord = null;
+        ErrorMessage = "";
+        ProgressMessage = "";
+        StatusMessage = "Select a log type and query; HGX reads only the specified EventLog";
+    }
+
     public async Task DiscoverServicesAsync(bool refresh = false)
     {
         await RunOperationAsync(async cancellationToken =>

@@ -44,6 +44,18 @@ public sealed partial class ComponentsViewModel : PageViewModelBase
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 
+    public void ResetForHostChange()
+    {
+        _result = new(SelectedCategory.Key, [], []);
+        _host = "";
+        Items.Clear();
+        ReadErrors.Clear();
+        SelectedItem = null;
+        ErrorMessage = "";
+        ProgressMessage = "";
+        StatusMessage = "";
+    }
+
     public async Task LoadAsync(bool refresh = false)
     {
         await RunOperationAsync(async cancellationToken =>
