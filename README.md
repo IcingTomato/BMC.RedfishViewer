@@ -2,7 +2,7 @@
 
 一个面向通用 BMC 管理场景的 Redfish 查看器，支持 NVL72 / GB200 / GB300。Windows 同时提供 WinUI 3 与 Avalonia 版本，macOS 和 Linux 使用 Avalonia；支持多 BMC 查询、日志分析、GPU 显存指标和完整资源浏览。
 
-- **下载即用：** [Windows Avalonia v1.4.1](https://github.com/IcingTomato/BMC.RedfishViewer/releases/tag/v1.4.1) · [WinUI / macOS / Linux v1.3.0](https://github.com/IcingTomato/BMC.RedfishViewer/releases/tag/v1.3.0)
+- **下载即用：** [Windows Avalonia v1.4.2](https://github.com/IcingTomato/BMC.RedfishViewer/releases/tag/v1.4.2) · [WinUI / macOS / Linux v1.3.0](https://github.com/IcingTomato/BMC.RedfishViewer/releases/tag/v1.3.0)
 - **作者：** [Github@IcingTomato](https://github.com/IcingTomato) · [icing.fun](https://icing.fun)
 - **许可证：** [MIT License](LICENSE)
 
@@ -88,7 +88,7 @@ GPU DRAM 按 `GPU_x_DRAM_y` 标识为“GPU 显存”，并读取对应的 `Memo
 /redfish/v1/Systems/HGX_Baseboard_0/Memory/GPU_1_DRAM_0/MemoryMetrics
 ```
 
-页面会展示带宽利用率、容量利用率、运行频率、生命周期及原始 JSON 等字段。
+页面会展示带宽利用率、容量利用率、运行频率、生命周期及原始 JSON 等字段。非 GPU DRAM 资源（例如 `HGX_Baseboard_0` 系统资源）不显示 `MemoryMetrics` 区域；失效资源链接的 HTTP 错误会作为独立警告保留。
 
 ## 清除日志警告
 
@@ -132,9 +132,9 @@ ClearLog 是**不可撤销的破坏性操作**。执行前建议先导出 JSON �
 
 ## Windows（Avalonia，x64）
 
-**下载：** [BMC.RedfishViewer-Avalonia-win-x64.exe](https://github.com/IcingTomato/BMC.RedfishViewer/releases/download/v1.4.1/BMC.RedfishViewer-Avalonia-win-x64.exe)
+**下载：** [BMC.RedfishViewer-Avalonia-win-x64.exe](https://github.com/IcingTomato/BMC.RedfishViewer/releases/download/v1.4.2/BMC.RedfishViewer-Avalonia-win-x64.exe)
 
-SHA-256：`1d63cc88bedeecfef4b938573f750f83d88062c1f9406e7299bf5ec16e859c48`
+SHA-256：`f1fe88f22f535e43d3e46907d282ebaebdf1d7451be2101d1e6b3d31027a0b08`
 
 适用于 Windows 10 1809 x64 或更高版本。单文件已包含 .NET、Avalonia 和原生 KVM 解码器，无需安装 Visual Studio、.NET、Go、Python、浏览器、Windows App SDK 或 WebView2。
 

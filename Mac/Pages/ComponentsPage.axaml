@@ -60,7 +60,7 @@
             <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock Text="{Binding Url}" Foreground="#666666" TextWrapping="Wrap" />
             <Button Content="Open Full Resource" Click="OpenComponentResource_Click" HorizontalAlignment="Left" />
-            <StackPanel Spacing="8" DataContext="{Binding Metrics}">
+            <StackPanel Spacing="8" IsVisible="{Binding IsGpuDram}">
               <TextBlock Text="GPU memory metrics (MemoryMetrics)" FontWeight="SemiBold" />
               <ItemsControl ItemsSource="{Binding MetricsProperties}">
                 <ItemsControl.ItemTemplate>

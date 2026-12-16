@@ -7,4 +7,4 @@ Icon=bmc-redfish-viewer
 Categories=Network;
 Terminal=false
 Keywords=BMC;Redfish;Server;
-X-AppImage-Version=1.4.1
+X-AppImage-Version=1.4.2
