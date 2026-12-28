@@ -302,13 +302,16 @@ func (s *Service) DiscoverBmcResetTarget(ctx context.Context, owners []OwnerReso
 			return target
 		}
 	}
-	// Fallback: allow a single non-HGX manager (explicitly never HGX_BMC*) if it advertises Manager.Reset.
+	// Fallback: allow a single non-HGX/non-FabricManager manager if it advertises Manager.Reset.
 	var candidates []string
 	for _, owner := range owners {
 		if owner.Kind != "Managers" {
 			continue
 		}
-		if strings.Contains(strings.ToLower(owner.URL), "hgx_bmc") || strings.Contains(strings.ToLower(owner.Name()), "hgx_bmc") {
+		lowURL := strings.ToLower(owner.URL)
+		lowName := strings.ToLower(owner.Name())
+		if strings.Contains(lowURL, "hgx") || strings.Contains(lowName, "hgx") ||
+			strings.Contains(lowURL, "fabricmanager") || strings.Contains(lowName, "fabricmanager") {
 			continue
 		}
 		if target := ActionTarget(owner.Data, "Manager.Reset"); target != "" {
@@ -317,6 +320,75 @@ func (s *Service) DiscoverBmcResetTarget(ctx context.Context, owners []OwnerReso
 	}
 	if len(candidates) == 1 {
 		return candidates[0]
+	}
+	return ""
+}
+
+// DiscoverHgxBmcResetTarget finds /redfish/v1/Managers/HGX_BMC_0 (or a manager containing "hgx_bmc"
+// and not "fabricmanager") that advertises Manager.Reset. Never returns Self or FabricManager.
+func (s *Service) DiscoverHgxBmcResetTarget(ctx context.Context, owners []OwnerResource) string {
+	for _, owner := range owners {
+		if owner.Kind != "Managers" {
+			continue
+		}
+		if u, err := s.Client.MakeURL(owner.URL); err == nil && strings.EqualFold(u.Path, "/redfish/v1/Managers/HGX_BMC_0") {
+			if target := ActionTarget(owner.Data, "Manager.Reset"); target != "" {
+				return target
+			}
+		}
+	}
+	for _, owner := range owners {
+		if owner.Kind != "Managers" {
+			continue
+		}
+		lowURL := strings.ToLower(owner.URL)
+		if strings.Contains(lowURL, "hgx_bmc") && !strings.Contains(lowURL, "fabricmanager") {
+			if target := ActionTarget(owner.Data, "Manager.Reset"); target != "" {
+				return target
+			}
+		}
+	}
+	zero := 0
+	if res, err := s.Client.Get(ctx, "/redfish/v1/Managers/HGX_BMC_0", false, &zero); err == nil {
+		if target := ActionTarget(res.Data, "Manager.Reset"); target != "" {
+			return target
+		}
+	}
+	return ""
+}
+
+// DiscoverPowerResetTarget prefers /redfish/v1/Systems/Self, then the first non-HGX system,
+// then the first system advertising ComputerSystem.Reset.
+func DiscoverPowerResetTarget(owners []OwnerResource) string {
+	for _, o := range owners {
+		if o.Kind != "Systems" {
+			continue
+		}
+		if strings.HasSuffix(strings.ToLower(o.URL), "/systems/self") {
+			if t := ActionTarget(o.Data, "ComputerSystem.Reset"); t != "" {
+				return t
+			}
+		}
+	}
+	for _, o := range owners {
+		if o.Kind != "Systems" {
+			continue
+		}
+		lowURL := strings.ToLower(o.URL)
+		if strings.Contains(lowURL, "hgx") {
+			continue
+		}
+		if t := ActionTarget(o.Data, "ComputerSystem.Reset"); t != "" {
+			return t
+		}
+	}
+	for _, o := range owners {
+		if o.Kind != "Systems" {
+			continue
+		}
+		if t := ActionTarget(o.Data, "ComputerSystem.Reset"); t != "" {
+			return t
+		}
 	}
 	return ""
 }

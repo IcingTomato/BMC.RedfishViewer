@@ -416,3 +416,85 @@ func TestCollectLogsReadsLinksOriginOfCondition(t *testing.T) {
 		t.Fatalf("expected Origin %q, got %q", want, res.Records[0].Origin)
 	}
 }
+
+func TestDiscoverBmcAndHgxBmcResetTargets(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/redfish/v1/Managers/Self", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+	})
+	mux.HandleFunc("/redfish/v1/Managers/HGX_BMC_0", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+	})
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+
+	u, _ := url.Parse(srv.URL)
+	port, _ := strconv.Atoi(u.Port())
+	client, err := NewClient(u.Hostname(), config.ConnectionSettings{
+		Scheme: "http", Port: port, TimeoutSeconds: 5, Retries: 0, Workers: 2,
+		UserName: "admin", Password: "pw", AuthMode: config.AuthBasic,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	svc := NewService(client)
+
+	makeManager := func(urlPath string) OwnerResource {
+		return OwnerResource{
+			Kind: "Managers",
+			URL:  urlPath,
+			Data: map[string]any{
+				"Actions": map[string]any{
+					"#Manager.Reset": map[string]any{"target": urlPath + "/Actions/Manager.Reset"},
+				},
+			},
+		}
+	}
+	makeSystem := func(urlPath string) OwnerResource {
+		return OwnerResource{
+			Kind: "Systems",
+			URL:  urlPath,
+			Data: map[string]any{
+				"Actions": map[string]any{
+					"#ComputerSystem.Reset": map[string]any{"target": urlPath + "/Actions/ComputerSystem.Reset"},
+				},
+			},
+		}
+	}
+
+	// Case 1: Full HGX server with HGX_BMC_0, HGX_FabricManager_0, Self
+	ownersHGX := []OwnerResource{
+		makeManager("/redfish/v1/Managers/HGX_BMC_0"),
+		makeManager("/redfish/v1/Managers/HGX_FabricManager_0"),
+		makeManager("/redfish/v1/Managers/Self"),
+		makeSystem("/redfish/v1/Systems/HGX_Baseboard_0"),
+		makeSystem("/redfish/v1/Systems/Self"),
+	}
+	if got := svc.DiscoverBmcResetTarget(context.Background(), ownersHGX); got != "/redfish/v1/Managers/Self/Actions/Manager.Reset" {
+		t.Fatalf("DiscoverBmcResetTarget = %q, want Self", got)
+	}
+	if got := svc.DiscoverHgxBmcResetTarget(context.Background(), ownersHGX); got != "/redfish/v1/Managers/HGX_BMC_0/Actions/Manager.Reset" {
+		t.Fatalf("DiscoverHgxBmcResetTarget = %q, want HGX_BMC_0", got)
+	}
+	if got := DiscoverPowerResetTarget(ownersHGX); got != "/redfish/v1/Systems/Self/Actions/ComputerSystem.Reset" {
+		t.Fatalf("DiscoverPowerResetTarget = %q, want Self", got)
+	}
+
+	// Case 2: Self absent, only HGX_BMC_0 and HGX_FabricManager_0 exist -> host BMC reset must be empty
+	ownersNoSelf := []OwnerResource{
+		makeManager("/redfish/v1/Managers/HGX_BMC_0"),
+		makeManager("/redfish/v1/Managers/HGX_FabricManager_0"),
+	}
+	if got := svc.DiscoverBmcResetTarget(context.Background(), ownersNoSelf); got != "" {
+		t.Fatalf("DiscoverBmcResetTarget without Self = %q, want empty", got)
+	}
+
+	// Case 3: Non-HGX server -> HGX BMC reset must be empty
+	ownersPlain := []OwnerResource{
+		makeManager("/redfish/v1/Managers/Self"),
+	}
+	if got := svc.DiscoverHgxBmcResetTarget(context.Background(), ownersPlain); got != "" {
+		t.Fatalf("DiscoverHgxBmcResetTarget on non-HGX = %q, want empty", got)
+	}
+}

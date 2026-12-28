@@ -564,6 +564,9 @@ func (a *App) layoutConnectAppBar(gtx layout.Context) layout.Dimensions {
 		a.ovRootRes = nil
 		a.ovOwners = nil
 		a.ovHost = ""
+		a.ovPowerTarget = ""
+		a.ovBmcTarget = ""
+		a.ovHgxBmcTarget = ""
 		a.logHost = ""
 		a.cmpHost = ""
 		a.brHost = ""

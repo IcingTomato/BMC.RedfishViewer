@@ -64,22 +64,16 @@ func (a *App) loadOverview(refresh bool) {
 			a.mu.Unlock()
 			return
 		}
-		powerTarget := ""
-		for _, o := range owners {
-			if o.Kind == "Systems" {
-				if t := redfish.ActionTarget(o.Data, "ComputerSystem.Reset"); t != "" {
-					powerTarget = t
-					break
-				}
-			}
-		}
+		powerTarget := redfish.DiscoverPowerResetTarget(owners)
 		bmcTarget := svc.DiscoverBmcResetTarget(ctx, owners)
+		hgxBmcTarget := svc.DiscoverHgxBmcResetTarget(ctx, owners)
 		a.mu.Lock()
 		a.ovHost = svc.Client.Host
 		a.ovRootRes = rootRes
 		a.ovOwners = owners
 		a.ovPowerTarget = powerTarget
 		a.ovBmcTarget = bmcTarget
+		a.ovHgxBmcTarget = hgxBmcTarget
 		if a.ovSelectedIdx < 0 || a.ovSelectedIdx > len(owners) {
 			a.ovSelectedIdx = 0
 		}
@@ -163,6 +157,45 @@ func (a *App) execBmcReset() {
 		}
 		a.mu.Lock()
 		a.ovStatus = "BMC restart accepted. Management connection may drop briefly; sync or reconnect later."
+		a.mu.Unlock()
+	}()
+}
+
+func (a *App) execHgxBmcReset() {
+	svc := a.session.CurrentService()
+	a.mu.Lock()
+	target := a.ovHgxBmcTarget
+	a.mu.Unlock()
+	if svc == nil || target == "" {
+		return
+	}
+	a.mu.Lock()
+	if a.ovCancel != nil {
+		a.ovCancel()
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	a.ovCancel = cancel
+	a.ovBusy = true
+	a.ovErr = ""
+	a.ovStatus = "Sending HGX BMC ForceRestart…"
+	a.mu.Unlock()
+	go func() {
+		defer func() {
+			a.mu.Lock()
+			a.ovCancel = nil
+			a.ovBusy = false
+			a.mu.Unlock()
+			a.wake()
+		}()
+		if err := svc.Client.ResetManager(ctx, target); err != nil {
+			a.mu.Lock()
+			a.ovErr = formatErrMsg(err)
+			a.ovStatus = "HGX BMC reset failed"
+			a.mu.Unlock()
+			return
+		}
+		a.mu.Lock()
+		a.ovStatus = "HGX BMC reset accepted. GPU telemetry and HGX logs may be temporarily unavailable."
 		a.mu.Unlock()
 	}()
 }
@@ -441,6 +474,8 @@ func (a *App) layoutOverviewAppBar(gtx layout.Context) layout.Dimensions {
 	powerTarget := a.ovPowerTarget
 	hasBmc := a.ovBmcTarget != ""
 	bmcTarget := a.ovBmcTarget
+	hasHgxBmc := a.ovHgxBmcTarget != ""
+	hgxBmcTarget := a.ovHgxBmcTarget
 	busy := a.ovBusy
 	rootRes := a.ovRootRes
 	owners := a.ovOwners
@@ -499,6 +534,16 @@ func (a *App) layoutOverviewAppBar(gtx layout.Context) layout.Dimensions {
 			a.execBmcReset,
 		)
 	}
+	if a.ovHgxBmcResetBtn.Clicked(gtx) {
+		a.showConfirm(
+			"Confirm HGX BMC Reset",
+			"This resets the NVIDIA HGX BMC (HMC) management controller, not the host BMC or server OS. GPU telemetry and HGX logs will be temporarily unavailable.",
+			hgxBmcTarget,
+			"Reset HGX BMC",
+			true,
+			a.execHgxBmcReset,
+		)
+	}
 
 	var items []layout.FlexChild
 	if hasPower {
@@ -513,6 +558,11 @@ func (a *App) layoutOverviewAppBar(gtx layout.Context) layout.Dimensions {
 	if hasBmc {
 		items = append(items, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			return metro.HeaderPillButton(gtx, a.theme, &a.ovBmcResetBtn, metro.IconBmc, "Reset BMC", metro.BtnNeutral)
+		}))
+	}
+	if hasHgxBmc {
+		items = append(items, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			return metro.HeaderPillButton(gtx, a.theme, &a.ovHgxBmcResetBtn, metro.IconBmc, "Reset HGX", metro.BtnNeutral)
 		}))
 	}
 	if busy {

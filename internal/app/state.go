@@ -132,11 +132,13 @@ type App struct {
 	ovHost          string
 	ovRootRes       *redfish.Resource
 	ovOwners        []redfish.OwnerResource
-	ovPowerTarget   string
-	ovBmcTarget     string
-	ovSelectedIdx   int // 0=Service Root, 1..len(owners)=owners[i-1]
-	ovPowerActions  []powerAction
-	ovBmcResetBtn   widget.Clickable
+	ovPowerTarget    string
+	ovBmcTarget      string
+	ovHgxBmcTarget   string
+	ovSelectedIdx    int // 0=Service Root, 1..len(owners)=owners[i-1]
+	ovPowerActions   []powerAction
+	ovBmcResetBtn    widget.Clickable
+	ovHgxBmcResetBtn widget.Clickable
 	ovRefreshBtn    widget.Clickable
 	ovCancelBtn     widget.Clickable
 	ovExportTxtBtn  widget.Clickable
@@ -485,6 +487,9 @@ func (a *App) selectHost(idx int) {
 	// Reload only the current view cleanly without kicking user back to Overview.
 	a.mu.Lock()
 	a.ovHost = ""
+	a.ovPowerTarget = ""
+	a.ovBmcTarget = ""
+	a.ovHgxBmcTarget = ""
 	a.logHost = ""
 	a.cmpHost = ""
 	a.brHost = ""
