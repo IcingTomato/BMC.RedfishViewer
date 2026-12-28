@@ -106,9 +106,9 @@ jobs:
           CGO_ENABLED: '0'
         run: |
           mkdir -p out
-          printf '1 ICON "AppIcon.ico"\n' > cmd/bmc-redfish-viewer/icon_windows_amd64.rc
-          x86_64-w64-mingw32-windres --preprocessor=cat --include-dir=assets -i cmd/bmc-redfish-viewer/icon_windows_amd64.rc -O coff -o cmd/bmc-redfish-viewer/icon_windows_amd64.syso
-          rm -f cmd/bmc-redfish-viewer/icon_windows_amd64.rc
+          printf '1 ICON "assets/AppIcon.ico"\n' > icon_windows_amd64.rc
+          x86_64-w64-mingw32-windres --preprocessor=gcc -i icon_windows_amd64.rc -O coff -o cmd/bmc-redfish-viewer/icon_windows_amd64.syso
+          rm -f icon_windows_amd64.rc
           go build -trimpath -ldflags "-s -w -H windowsgui" -o out/bmc-redfish-viewer-windows-amd64.exe ./cmd/bmc-redfish-viewer
 
       - uses: actions/upload-artifact@v4
