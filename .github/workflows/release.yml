@@ -121,9 +121,20 @@ jobs:
       - name: Build macOS arm64 and amd64
         run: |
           mkdir -p build out
-          GOOS=darwin GOARCH=arm64 CGO_ENABLED=1 go build -trimpath -ldflags "-s -w" -o build/bmc-redfish-viewer-arm64 ./cmd/bmc-redfish-viewer
-          GOOS=darwin GOARCH=amd64 CGO_ENABLED=1 CGO_CFLAGS="-arch x86_64" CGO_LDFLAGS="-arch x86_64" go build -trimpath -ldflags "-s -w" -o build/bmc-redfish-viewer-amd64 ./cmd/bmc-redfish-viewer
+          MACOSX_DEPLOYMENT_TARGET=11.0 GOOS=darwin GOARCH=arm64 CGO_ENABLED=1 \
+            CGO_CFLAGS="-mmacosx-version-min=11.0" \
+            CGO_LDFLAGS="-mmacosx-version-min=11.0" \
+            go build -trimpath -ldflags "-s -w" -o build/bmc-redfish-viewer-arm64 ./cmd/bmc-redfish-viewer
+          MACOSX_DEPLOYMENT_TARGET=11.0 GOOS=darwin GOARCH=amd64 CGO_ENABLED=1 \
+            CGO_CFLAGS="-arch x86_64 -mmacosx-version-min=11.0" \
+            CGO_LDFLAGS="-arch x86_64 -mmacosx-version-min=11.0" \
+            go build -trimpath -ldflags "-s -w" -o build/bmc-redfish-viewer-amd64 ./cmd/bmc-redfish-viewer
           file build/bmc-redfish-viewer-arm64 build/bmc-redfish-viewer-amd64
+          for bin in build/bmc-redfish-viewer-arm64 build/bmc-redfish-viewer-amd64; do
+            echo "=== $bin ==="
+            otool -l "$bin" | grep -A 3 LC_BUILD_VERSION
+            otool -l "$bin" | grep -q "minos 11.0"
+          done
 
       - name: Generate AppIcon.icns
         run: |
