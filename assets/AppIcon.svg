@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Blueberry vertical gradient -->
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4AA0F5"/>
+      <stop offset="55%" stop-color="#2C7BE5"/>
+      <stop offset="100%" stop-color="#1E5FC2"/>
+    </linearGradient>
+
+    <!-- Soft drop shadow for outer squircle -->
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#0F2D59" flood-opacity="0.28"/>
+    </filter>
+
+    <!-- Subtle flat shadow beneath each server blade -->
+    <filter id="bladeShadow" x="-10%" y="-20%" width="120%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0E346E" flood-opacity="0.22"/>
+    </filter>
+
+    <!-- Top inner specular highlight clip -->
+    <clipPath id="squircleClip">
+      <rect x="100" y="100" width="824" height="824" rx="186" ry="186"/>
+    </clipPath>
+  </defs>
+
+  <!-- Main squircle container -->
+  <g filter="url(#cardShadow)">
+    <rect x="100" y="100" width="824" height="824" rx="186" ry="186" fill="url(#bgGrad)"/>
+  </g>
+
+  <!-- Subtle crisp inner border highlight -->
+  <g clip-path="url(#squircleClip)">
+    <rect x="102" y="102" width="820" height="820" rx="184" ry="184"
+          fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="6"/>
+    <ellipse cx="512" cy="96" rx="460" ry="190" fill="#FFFFFF" fill-opacity="0.09"/>
+  </g>
+
+  <!-- Three flat white server blades centered at x=512 (width=496 => x=264, height=110, gap=46, total=422 => y=301..723) -->
+  <!-- Blade 1 (Top - Online BMC: Lime Green LED) -->
+  <g filter="url(#bladeShadow)">
+    <rect x="264" y="301" width="496" height="110" rx="26" ry="26" fill="#FFFFFF"/>
+    <circle cx="324" cy="356" r="22" fill="#57C84D"/>
+    <rect x="380" y="343" width="136" height="26" rx="13" ry="13" fill="#D8E6F8"/>
+    <rect x="598" y="343" width="112" height="26" rx="13" ry="13" fill="#E3ECF9"/>
+    <rect x="540" y="343" width="38" height="26" rx="13" ry="13" fill="#E3ECF9"/>
+  </g>
+
+  <!-- Blade 2 (Middle - Telemetry: Blueberry LED) -->
+  <g filter="url(#bladeShadow)">
+    <rect x="264" y="457" width="496" height="110" rx="26" ry="26" fill="#FFFFFF"/>
+    <circle cx="324" cy="512" r="22" fill="#3689E6"/>
+    <rect x="380" y="499" width="136" height="26" rx="13" ry="13" fill="#D8E6F8"/>
+    <rect x="598" y="499" width="112" height="26" rx="13" ry="13" fill="#E3ECF9"/>
+    <rect x="540" y="499" width="38" height="26" rx="13" ry="13" fill="#E3ECF9"/>
+  </g>
+
+  <!-- Blade 3 (Bottom - Redfish Accent: Coral Red LED) -->
+  <g filter="url(#bladeShadow)">
+    <rect x="264" y="613" width="496" height="110" rx="26" ry="26" fill="#FFFFFF"/>
+    <circle cx="324" cy="668" r="22" fill="#E8505B"/>
+    <rect x="380" y="655" width="136" height="26" rx="13" ry="13" fill="#D8E6F8"/>
+    <rect x="598" y="655" width="112" height="26" rx="13" ry="13" fill="#E3ECF9"/>
+    <rect x="540" y="655" width="38" height="26" rx="13" ry="13" fill="#E3ECF9"/>
+  </g>
+</svg>

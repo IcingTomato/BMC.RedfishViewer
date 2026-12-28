@@ -76,8 +76,8 @@ jobs:
         run: |
           mkdir -p out/pkg
           go build -tags novulkan -trimpath -ldflags "-s -w" -o out/pkg/bmc-redfish-viewer ./cmd/bmc-redfish-viewer
-          cp README.md LICENSE out/pkg/
-          tar -C out/pkg -czf out/bmc-redfish-viewer-linux-amd64.tar.gz bmc-redfish-viewer README.md LICENSE
+          cp README.md LICENSE assets/AppIcon.png out/pkg/
+          tar -C out/pkg -czf out/bmc-redfish-viewer-linux-amd64.tar.gz bmc-redfish-viewer AppIcon.png README.md LICENSE
 
       - uses: actions/upload-artifact@v4
         with:
@@ -94,6 +94,11 @@ jobs:
         with:
           go-version: '1.24.5'
 
+      - name: Install Windows resource compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binutils-mingw-w64-x86-64
+
       - name: Build Windows amd64
         env:
           GOOS: windows
@@ -101,6 +106,9 @@ jobs:
           CGO_ENABLED: '0'
         run: |
           mkdir -p out
+          printf '1 ICON "../../assets/AppIcon.ico"\n' > cmd/bmc-redfish-viewer/icon_windows_amd64.rc
+          x86_64-w64-mingw32-windres cmd/bmc-redfish-viewer/icon_windows_amd64.rc -O coff -o cmd/bmc-redfish-viewer/icon_windows_amd64.syso
+          rm -f cmd/bmc-redfish-viewer/icon_windows_amd64.rc
           go build -trimpath -ldflags "-s -w -H windowsgui" -o out/bmc-redfish-viewer-windows-amd64.exe ./cmd/bmc-redfish-viewer
 
       - uses: actions/upload-artifact@v4
@@ -138,17 +146,16 @@ jobs:
 
       - name: Generate AppIcon.icns
         run: |
-          if [ -f assets/AppIcon.png ]; then
-            mkdir -p build/AppIcon.iconset
-            for s in 16 32 128 256 512; do
-              sips -z "$s" "$s" assets/AppIcon.png --out "build/AppIcon.iconset/icon_${s}x${s}.png" >/dev/null || true
-              s2=$((s * 2))
-              if [ "$s2" -le 1024 ]; then
-                sips -z "$s2" "$s2" assets/AppIcon.png --out "build/AppIcon.iconset/icon_${s}x${s}@2x.png" >/dev/null || true
-              fi
-            done
-            iconutil -c icns build/AppIcon.iconset -o build/AppIcon.icns || true
-          fi
+          mkdir -p build/AppIcon.iconset
+          for s in 16 32 128 256 512; do
+            sips -z "$s" "$s" assets/AppIcon.png --out "build/AppIcon.iconset/icon_${s}x${s}.png" >/dev/null
+            s2=$((s * 2))
+            if [ "$s2" -le 1024 ]; then
+              sips -z "$s2" "$s2" assets/AppIcon.png --out "build/AppIcon.iconset/icon_${s}x${s}@2x.png" >/dev/null
+            fi
+          done
+          iconutil -c icns build/AppIcon.iconset -o build/AppIcon.icns
+          test -s build/AppIcon.icns
 
       - name: Package macOS .app bundles
         env:
