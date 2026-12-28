@@ -31,9 +31,11 @@ jobs:
             pkg-config \
             libwayland-dev \
             libxkbcommon-dev \
+            libxkbcommon-x11-dev \
             libegl1-mesa-dev \
             libgles2-mesa-dev \
             libx11-dev \
+            libx11-xcb-dev \
             libxcursor-dev \
             libxfixes-dev \
             libxi-dev \
@@ -60,9 +62,11 @@ jobs:
             pkg-config \
             libwayland-dev \
             libxkbcommon-dev \
+            libxkbcommon-x11-dev \
             libegl1-mesa-dev \
             libgles2-mesa-dev \
             libx11-dev \
+            libx11-xcb-dev \
             libxcursor-dev \
             libxfixes-dev \
             libxi-dev \
@@ -106,7 +110,7 @@ jobs:
           if-no-files-found: error
 
   build-macos:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
