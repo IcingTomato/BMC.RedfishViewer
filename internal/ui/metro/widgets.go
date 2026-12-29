@@ -541,6 +541,50 @@ func Toggle(gtx layout.Context, th *Theme, b *widget.Bool, label string) layout.
 	})
 }
 
+// Checkbox renders a crisp 16dp 4dp-rounded elementary OS checkbox with optional label.
+func Checkbox(gtx layout.Context, th *Theme, b *widget.Bool, label string) layout.Dimensions {
+	gtx.Constraints.Min = image.Point{}
+	return b.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		if b.Hovered() {
+			pointer.CursorPointer.Add(gtx.Ops)
+		}
+		children := []layout.FlexChild{
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				sz := gtx.Dp(16)
+				r := gtx.Dp(4)
+				if b.Value {
+					FillRRect(gtx, image.Pt(sz, sz), r, Accent)
+					StrokeRRect(gtx, image.Pt(sz, sz), r, 1, AccentHover)
+					icPx := gtx.Dp(12)
+					off := (sz - icPx) / 2
+					st := op.Offset(image.Pt(off, off)).Push(gtx.Ops)
+					DrawIcon(gtx, IconCheckMark, icPx, FgOnTeal)
+					st.Pop()
+				} else {
+					bg := BgCard
+					if b.Hovered() {
+						bg = BgSurface
+					}
+					FillRRect(gtx, image.Pt(sz, sz), r, bg)
+					StrokeRRect(gtx, image.Pt(sz, sz), r, 1, BorderStrong)
+				}
+				return layout.Dimensions{Size: image.Pt(sz, sz)}
+			}),
+		}
+		if label != "" {
+			children = append(children,
+				layout.Rigid(layout.Spacer{Width: unit.Dp(7)}.Layout),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					lbl := material.Label(th.Mat, unit.Sp(12), label)
+					lbl.Color = FgPrimary
+					return lbl.Layout(gtx)
+				}),
+			)
+		}
+		return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, children...)
+	})
+}
+
 // NoticeBanner renders a 6dp rounded tinted Granite inline banner with subtle left accent.
 func NoticeBanner(gtx layout.Context, th *Theme, msg string, accentCol, bgCol color.NRGBA) layout.Dimensions {
 	if msg == "" {

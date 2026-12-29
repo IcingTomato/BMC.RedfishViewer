@@ -47,6 +47,9 @@ const (
 	IconOpenInNew
 	IconExpandMore
 	IconCheck
+	IconCheckMark
+	IconEdit
+	IconBom
 	IconWarning
 	IconInfo
 	IconSend
@@ -86,6 +89,9 @@ var iconData = map[IconKind][]byte{
 	IconOpenInNew:  icons.ActionOpenInNew,
 	IconExpandMore: icons.NavigationExpandMore,
 	IconCheck:      icons.ActionCheckCircle,
+	IconCheckMark:  icons.NavigationCheck,
+	IconEdit:       icons.EditorModeEdit,
+	IconBom:        icons.ActionAssignment,
 	IconWarning:    icons.AlertWarning,
 	IconInfo:       icons.ActionInfoOutline,
 	IconSend:       icons.ActionLaunch,

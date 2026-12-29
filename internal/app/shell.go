@@ -34,6 +34,8 @@ func (a *App) isActivePageBusy() bool {
 		return a.cmpBusy
 	case PageBrowser:
 		return a.brBusy
+	case PageBOM:
+		return a.bomBusy
 	default:
 		return false
 	}
@@ -217,6 +219,9 @@ func (a *App) layoutNavSidebar(gtx layout.Context) layout.Dimensions {
 				}),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					return a.sidebarNavRow(gtx, &a.navBtns[PageBrowser], metro.IconBrowser, "Browser", 0, a.activePage == PageBrowser)
+				}),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					return a.sidebarNavRow(gtx, &a.navBtns[PageBOM], metro.IconBom, "BOM Collector", 0, a.activePage == PageBOM)
 				}),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					return a.sidebarSectionHeader(gtx, "CONNECTED HOSTS")
@@ -420,6 +425,8 @@ func (a *App) layoutActivePage(gtx layout.Context) layout.Dimensions {
 		return a.layoutComponentsPage(gtx)
 	case PageBrowser:
 		return a.layoutBrowserPage(gtx)
+	case PageBOM:
+		return a.layoutBomPage(gtx)
 	default:
 		return a.layoutConnectPage(gtx)
 	}
@@ -439,6 +446,8 @@ func (a *App) layoutActiveHeaderActions(gtx layout.Context) layout.Dimensions {
 		return a.layoutComponentsAppBar(gtx)
 	case PageBrowser:
 		return a.layoutBrowserAppBar(gtx)
+	case PageBOM:
+		return a.layoutBomAppBar(gtx)
 	default:
 		return a.layoutConnectAppBar(gtx)
 	}

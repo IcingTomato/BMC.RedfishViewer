@@ -778,6 +778,92 @@ func (c *Client) postOnce(ctx context.Context, targetURL string, payload []byte,
 	return body, resp.StatusCode, nil
 }
 
+// Patch sends a single-shot HTTP PATCH request with optional If-Match ETag handling.
+// If the BMC rejects the ETag with 412/428 and etag != "*", it retries once with If-Match: *.
+// On 2xx responses, the client's GET cache is cleared so subsequent reads reflect fresh state.
+func (c *Client) Patch(ctx context.Context, target string, payload []byte, etag string) (*Resource, error) {
+	u, err := c.MakeURL(target)
+	if err != nil {
+		return nil, err
+	}
+	targetURL := u.String()
+	matchHeader := strings.TrimSpace(etag)
+	reauthed := false
+	retriedWildcard := false
+
+	for {
+		token, useBasic := c.ensureAuth(ctx)
+		reqCtx, cancel := context.WithTimeout(ctx, c.timeout())
+		req, err := http.NewRequestWithContext(reqCtx, http.MethodPatch, targetURL, bytes.NewReader(payload))
+		if err != nil {
+			cancel()
+			return nil, &Error{Message: err.Error(), URL: targetURL, Err: err}
+		}
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Accept", "application/json")
+		req.Header.Set("User-Agent", userAgentString)
+		if matchHeader != "" {
+			req.Header.Set("If-Match", matchHeader)
+		}
+		c.applyAuth(req, token, useBasic)
+
+		resp, err := c.httpClient.Do(req)
+		if err != nil {
+			cancel()
+			return nil, &Error{Message: err.Error(), URL: targetURL, Err: err}
+		}
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, MaxErrorBytes))
+		status := resp.StatusCode
+		headers := make(map[string]string, len(resp.Header))
+		for k, vs := range resp.Header {
+			headers[k] = strings.Join(vs, ", ")
+		}
+		resp.Body.Close()
+		cancel()
+
+		if (status == http.StatusUnauthorized || status == http.StatusForbidden) && !useBasic && token != "" {
+			c.clearSessionToken(token)
+			if !reauthed {
+				reauthed = true
+				continue
+			}
+			if c.Settings.AuthMode == config.AuthAuto {
+				c.authMu.Lock()
+				c.useBasicOnly = true
+				c.authMu.Unlock()
+				continue
+			}
+		}
+		if (status == http.StatusPreconditionFailed || status == http.StatusPreconditionRequired) && !retriedWildcard && matchHeader != "*" {
+			retriedWildcard = true
+			matchHeader = "*"
+			continue
+		}
+		if status < 200 || status >= 300 {
+			msg := ErrorMessage(string(body))
+			if msg == "" {
+				msg = fmt.Sprintf("PATCH failed (%s)", resp.Status)
+			}
+			return nil, &Error{Message: msg, URL: targetURL, StatusCode: status}
+		}
+
+		c.ClearCache()
+		res := &Resource{
+			URL:         targetURL,
+			StatusCode:  status,
+			Headers:     headers,
+			Text:        string(body),
+			ContentType: headers["Content-Type"],
+		}
+		if strings.TrimSpace(res.Text) != "" {
+			if parsed, perr := ParseJSON(body); perr == nil {
+				res.Data = parsed
+			}
+		}
+		return res, nil
+	}
+}
+
 // Close gracefully deletes any active Redfish session and closes idle HTTP connections.
 func (c *Client) Close() {
 	c.authMu.Lock()

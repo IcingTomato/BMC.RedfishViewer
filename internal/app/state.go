@@ -16,13 +16,14 @@ import (
 	"gioui.org/widget"
 
 	"github.com/IcingTomato/BMC.RedfishViewer/internal/config"
+	"github.com/IcingTomato/BMC.RedfishViewer/internal/export"
 	"github.com/IcingTomato/BMC.RedfishViewer/internal/kvm"
 	"github.com/IcingTomato/BMC.RedfishViewer/internal/platform"
 	"github.com/IcingTomato/BMC.RedfishViewer/internal/redfish"
 	"github.com/IcingTomato/BMC.RedfishViewer/internal/ui/metro"
 )
 
-// Page identifies one of the 6 application views.
+// Page identifies one of the 7 application views.
 type Page int
 
 const (
@@ -32,6 +33,7 @@ const (
 	PageLogs
 	PageComponents
 	PageBrowser
+	PageBOM
 )
 
 type confirmState struct {
@@ -71,8 +73,8 @@ type App struct {
 	modalAnim  metro.Transition
 	filterAnim metro.Transition
 
-	// Navigation buttons (left rail bottom bar)
-	navBtns [6]widget.Clickable
+	// Navigation buttons (left rail)
+	navBtns [7]widget.Clickable
 	// Left rail host list
 	hostList  widget.List
 	hostBtns  []widget.Clickable
@@ -281,10 +283,97 @@ type App struct {
 	brCopyJSONBtn   widget.Clickable
 	brTabPropsBtn   widget.Clickable
 	brTabRawBtn     widget.Clickable
-	brLinkList      widget.List
-	brLinkBtns      []widget.Clickable
-	brPropList      widget.List
-	ovDetailList    widget.List
+	brLinkList        widget.List
+	brLinkBtns        []widget.Clickable
+	brPropList        widget.List
+	brEditList        widget.List
+	brEditMode        bool
+	brPatchTarget     string
+	brPatchETag       string
+	brAllowPatch      bool
+	brEditFields      []redfish.EditableField
+	brEditBools       []widget.Bool
+	brEditEds         []widget.Editor
+	brEditEnumOpen    int
+	brEditEnumBtns    []widget.Clickable
+	brEditEnumOptBtns []widget.Clickable
+	brEditToggleBtn   widget.Clickable
+	brSavePatchBtn    widget.Clickable
+	ovDetailList      widget.List
+
+	// BOM Collector page state
+	bomCancel           context.CancelFunc
+	bomBusy             bool
+	bomStatus           string
+	bomProgress         string
+	bomErr              string
+	bomHostChecks       map[string]*widget.Bool
+	bomHostTplBtns      []widget.Clickable
+	bomTemplateHost     string
+	bomCatChecks        [18]widget.Bool
+	bomCatRequireAll    [18]widget.Bool
+	bomCatScope         [18]string // "", "host", "hgx"
+	bomCatItemFilter    [18]string
+	bomItemFilterForCat int
+	bomItemFilterEd     widget.Editor
+	bomScopeAllBtn      widget.Clickable
+	bomScopeHostBtn     widget.Clickable
+	bomScopeHgxBtn      widget.Clickable
+	bomActiveCat        int
+	bomFieldList        map[string][]bomFieldEntry
+	bomFieldState       map[string]map[string]bomFieldChoice
+	bomTemplateItems    map[string][]bomTemplateItem
+	bomFieldSearchEd    widget.Editor
+	bomTab              int // 0=Template Fields, 1=Collected Results
+	bomResult           *export.BOMResult
+	bomHeaderLoadTplBtn widget.Clickable
+	bomHeaderSaveTplBtn widget.Clickable
+	bomHeaderLoadCfgBtn widget.Clickable
+	bomHeaderCancelBtn  widget.Clickable
+	bomHeaderCollectBtn widget.Clickable
+	bomHeaderExportBtn  widget.Clickable
+	bomHostsAllBtn      widget.Clickable
+	bomHostsNoneBtn     widget.Clickable
+	bomCatsCommonBtn    widget.Clickable
+	bomCatsAllBtn       widget.Clickable
+	bomCatsNoneBtn      widget.Clickable
+	bomFieldsCommonBtn  widget.Clickable
+	bomFieldsAllBtn     widget.Clickable
+	bomFieldsNoneBtn    widget.Clickable
+	bomLoadTplBodyBtn   widget.Clickable
+	bomExportBodyBtn    widget.Clickable
+	bomTabFieldsBtn     widget.Clickable
+	bomTabResultBtn     widget.Clickable
+	bomCatPillBtns      [18]widget.Clickable
+	bomHostList         widget.List
+	bomCatList          widget.List
+	bomFieldListWidget  widget.List
+	bomResultList       widget.List
+}
+
+type bomFieldChoice struct {
+	Checked  bool
+	Required bool
+}
+
+type bomFieldEntry struct {
+	Name       string
+	Sample     string
+	SearchBlob string
+	Checked    widget.Bool
+	Required   bool
+	ReqBtn     widget.Clickable
+}
+
+type bomTemplateItem struct {
+	URL        string
+	ID         string
+	Name       string
+	Label      string
+	IsHGX      bool
+	Exact      map[string]string
+	Norm       map[string]string
+	CleanProps []redfish.PropertyRow
 }
 
 type browserLink struct {
@@ -319,6 +408,13 @@ func NewApp(theme *metro.Theme, invalidate func()) *App {
 		kvmStatus:         "Connect to a BMC first to open Native KVM",
 		logStatus:         "Select a log type and query; HGX reads only the specified EventLog",
 		brTitle:           "Redfish Resource",
+		brEditEnumOpen:    -1,
+		bomHostChecks:       make(map[string]*widget.Bool),
+		bomFieldList:        make(map[string][]bomFieldEntry),
+		bomFieldState:       make(map[string]map[string]bomFieldChoice),
+		bomTemplateItems:    make(map[string][]bomTemplateItem),
+		bomItemFilterForCat: -1,
+		bomStatus:           "Select hosts and component categories, then load template fields or collect BOM.",
 	}
 	a.hostList.Axis = 1
 	a.connFormList.Axis = 1
@@ -331,7 +427,16 @@ func NewApp(theme *metro.Theme, invalidate func()) *App {
 	a.cmpDetailList.Axis = 1
 	a.brLinkList.Axis = 1
 	a.brPropList.Axis = 1
+	a.brEditList.Axis = 1
 	a.ovDetailList.Axis = 1
+	a.bomHostList.Axis = 1
+	a.bomCatList.Axis = 1
+	a.bomFieldListWidget.Axis = 1
+	a.bomResultList.Axis = 1
+	a.bomFieldSearchEd.SingleLine = true
+	a.bomItemFilterEd.SingleLine = true
+	a.setCommonBomCategories()
+	a.setDefaultBomFields()
 
 	a.connHostEd.Submit = true
 	a.connUserEd.SingleLine = true
@@ -426,8 +531,8 @@ func (a *App) drainUI() {
 
 func (a *App) cancelAllOps() {
 	a.mu.Lock()
-	cancels := []context.CancelFunc{a.connCancel, a.ovCancel, a.logCancel, a.cmpCancel, a.brCancel}
-	a.connCancel, a.ovCancel, a.logCancel, a.cmpCancel, a.brCancel = nil, nil, nil, nil, nil
+	cancels := []context.CancelFunc{a.connCancel, a.ovCancel, a.logCancel, a.cmpCancel, a.brCancel, a.bomCancel}
+	a.connCancel, a.ovCancel, a.logCancel, a.cmpCancel, a.brCancel, a.bomCancel = nil, nil, nil, nil, nil, nil
 	a.mu.Unlock()
 	for _, fn := range cancels {
 		if fn != nil {
@@ -580,14 +685,18 @@ func (a *App) exportTextFile(suggestedName, content string, isJSON bool, onDone 
 		ext = ".json"
 		title = "Export Raw JSON"
 	}
+	a.exportBinaryFile(title, suggestedName, ext, []byte(content), onDone)
+}
+
+func (a *App) exportBinaryFile(title, suggestedName, ext string, data []byte, onDone func(msg string)) {
 	writeFile := func(path string) {
 		if path == "" {
 			return
 		}
-		if ext != "" && !strings.HasSuffix(strings.ToLower(path), ext) {
+		if ext != "" && !strings.HasSuffix(strings.ToLower(path), strings.ToLower(ext)) {
 			path += ext
 		}
-		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		if err := os.WriteFile(path, data, 0o600); err != nil {
 			onDone("Export failed: " + err.Error())
 		} else {
 			onDone("Exported to " + filepath.Base(path))
