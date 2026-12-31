@@ -18,6 +18,7 @@ import (
 	"gioui.org/unit"
 	"gioui.org/widget/material"
 
+	"github.com/IcingTomato/BMC.RedfishViewer/internal/kvm"
 	"github.com/IcingTomato/BMC.RedfishViewer/internal/ui/metro"
 )
 
@@ -68,7 +69,7 @@ func (a *App) layoutKvmPage(gtx layout.Context) layout.Dimensions {
 }
 
 func (a *App) layoutKvmViewport(gtx layout.Context, client interface {
-	SendKey(key.Name, bool)
+	SendKey(kvm.KeyName, bool)
 	ReleaseAllKeys()
 	SendMouse(byte, uint16, uint16, int8)
 }, frame *image.RGBA, fw, fh int, seq uint64) layout.Dimensions {
@@ -221,7 +222,7 @@ func (a *App) layoutKvmViewport(gtx layout.Context, client interface {
 				break
 			}
 			if kev, ok := ev.(key.Event); ok && client != nil {
-				client.SendKey(kev.Name, kev.State == key.Press)
+				client.SendKey(kvm.KeyName(kev.Name), kev.State == key.Press)
 			}
 		}
 	}

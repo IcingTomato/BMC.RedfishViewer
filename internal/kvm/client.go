@@ -19,7 +19,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"gioui.org/io/key"
 	"github.com/gorilla/websocket"
 
 	"github.com/IcingTomato/BMC.RedfishViewer/internal/kvm/codec"
@@ -170,7 +169,7 @@ func (c *Client) LatestFrame() (*image.RGBA, int, int, uint64) {
 }
 
 // SendKey sends a USB HID key transition if validated and input is allowed.
-func (c *Client) SendKey(name key.Name, down bool) {
+func (c *Client) SendKey(name KeyName, down bool) {
 	if !c.validated.Load() || !c.inputAllowed.Load() {
 		return
 	}

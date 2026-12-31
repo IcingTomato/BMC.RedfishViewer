@@ -3,8 +3,44 @@ package kvm
 import (
 	"encoding/binary"
 	"sync"
+)
 
-	"gioui.org/io/key"
+// KeyName represents a platform-independent key identifier compatible with Gio key.Name strings.
+type KeyName string
+
+const (
+	KeyLeftArrow      KeyName = "←"
+	KeyRightArrow     KeyName = "→"
+	KeyUpArrow        KeyName = "↑"
+	KeyDownArrow      KeyName = "↓"
+	KeyReturn         KeyName = "⏎"
+	KeyEnter          KeyName = "⌤"
+	KeyEscape         KeyName = "⎋"
+	KeyHome           KeyName = "⇱"
+	KeyEnd            KeyName = "⇲"
+	KeyDeleteBackward KeyName = "⌫"
+	KeyDeleteForward  KeyName = "⌦"
+	KeyPageUp         KeyName = "⇞"
+	KeyPageDown       KeyName = "⇟"
+	KeyTab            KeyName = "Tab"
+	KeySpace          KeyName = "Space"
+	KeyCtrl           KeyName = "Ctrl"
+	KeyShift          KeyName = "Shift"
+	KeyAlt            KeyName = "Alt"
+	KeySuper          KeyName = "Super"
+	KeyCommand        KeyName = "⌘"
+	KeyF1             KeyName = "F1"
+	KeyF2             KeyName = "F2"
+	KeyF3             KeyName = "F3"
+	KeyF4             KeyName = "F4"
+	KeyF5             KeyName = "F5"
+	KeyF6             KeyName = "F6"
+	KeyF7             KeyName = "F7"
+	KeyF8             KeyName = "F8"
+	KeyF9             KeyName = "F9"
+	KeyF10            KeyName = "F10"
+	KeyF11            KeyName = "F11"
+	KeyF12            KeyName = "F12"
 )
 
 // InputState tracks pressed USB HID keys/modifiers and builds MegaRAC IUSB packets safely.
@@ -28,9 +64,9 @@ func (s *InputState) Reset() {
 	s.mu.Unlock()
 }
 
-// SetKey updates modifier/key state for a Gio key name and returns the encoded IUSB packet.
+// SetKey updates modifier/key state for a key name and returns the encoded IUSB packet.
 // Returns nil if the key does not map to a HID modifier or usage code.
-func (s *InputState) SetKey(name key.Name, down bool) []byte {
+func (s *InputState) SetKey(name KeyName, down bool) []byte {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -152,22 +188,22 @@ func buildIUSB(reportField uint32, device, protocol, iface byte, usb []byte, seq
 	return packet
 }
 
-func modifierFor(name key.Name) byte {
+func modifierFor(name KeyName) byte {
 	switch name {
-	case key.NameCtrl:
+	case KeyCtrl:
 		return 0x01
-	case key.NameShift:
+	case KeyShift:
 		return 0x02
-	case key.NameAlt:
+	case KeyAlt:
 		return 0x04
-	case key.NameSuper, key.NameCommand:
+	case KeySuper, KeyCommand:
 		return 0x08
 	default:
 		return 0
 	}
 }
 
-func usageFor(name key.Name) byte {
+func usageFor(name KeyName) byte {
 	if len(name) == 1 {
 		ch := name[0]
 		switch {
@@ -206,57 +242,57 @@ func usageFor(name key.Name) byte {
 		}
 	}
 	switch name {
-	case key.NameEnter, key.NameReturn:
+	case KeyEnter, KeyReturn:
 		return 0x28
-	case key.NameEscape:
+	case KeyEscape:
 		return 0x29
-	case key.NameDeleteBackward:
+	case KeyDeleteBackward:
 		return 0x2A
-	case key.NameTab:
+	case KeyTab:
 		return 0x2B
-	case key.NameSpace:
+	case KeySpace:
 		return 0x2C
-	case key.NameDeleteForward:
+	case KeyDeleteForward:
 		return 0x4C
-	case key.NameHome:
+	case KeyHome:
 		return 0x4A
-	case key.NamePageUp:
+	case KeyPageUp:
 		return 0x4B
-	case key.NameEnd:
+	case KeyEnd:
 		return 0x4D
-	case key.NamePageDown:
+	case KeyPageDown:
 		return 0x4E
-	case key.NameRightArrow:
+	case KeyRightArrow:
 		return 0x4F
-	case key.NameLeftArrow:
+	case KeyLeftArrow:
 		return 0x50
-	case key.NameDownArrow:
+	case KeyDownArrow:
 		return 0x51
-	case key.NameUpArrow:
+	case KeyUpArrow:
 		return 0x52
-	case key.NameF1:
+	case KeyF1:
 		return 0x3A
-	case key.NameF2:
+	case KeyF2:
 		return 0x3B
-	case key.NameF3:
+	case KeyF3:
 		return 0x3C
-	case key.NameF4:
+	case KeyF4:
 		return 0x3D
-	case key.NameF5:
+	case KeyF5:
 		return 0x3E
-	case key.NameF6:
+	case KeyF6:
 		return 0x3F
-	case key.NameF7:
+	case KeyF7:
 		return 0x40
-	case key.NameF8:
+	case KeyF8:
 		return 0x41
-	case key.NameF9:
+	case KeyF9:
 		return 0x42
-	case key.NameF10:
+	case KeyF10:
 		return 0x43
-	case key.NameF11:
+	case KeyF11:
 		return 0x44
-	case key.NameF12:
+	case KeyF12:
 		return 0x45
 	default:
 		return 0

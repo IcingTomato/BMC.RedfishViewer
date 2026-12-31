@@ -3,8 +3,6 @@ package kvm
 import (
 	"testing"
 
-	"gioui.org/io/key"
-
 	"github.com/IcingTomato/BMC.RedfishViewer/internal/kvm/codec"
 )
 
@@ -49,7 +47,7 @@ func TestIUSBChecksumAndEncoding(t *testing.T) {
 		t.Fatalf("unexpected Ctrl+Alt+Del encoding")
 	}
 	// Ensure Tab/Escape map properly.
-	if usageFor(key.NameTab) != 0x2B || usageFor(key.NameEscape) != 0x29 {
+	if usageFor(KeyTab) != 0x2B || usageFor(KeyEscape) != 0x29 {
 		t.Fatalf("Tab/Escape usage mismatch")
 	}
 }
